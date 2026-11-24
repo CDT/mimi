@@ -1,0 +1,15 @@
+{
+  "dashboard": "http://10.42.129.136/",
+  "host": "10.42.129.136",
+  "ssh_port": 22,
+  "username": "diy",
+  "private_key_path": "C:\\Users\\C\\.ssh\\mi3_debian",
+  "known_hosts_path": "D:\\dev\\mi3\\config\\mi3-known-hosts",
+  "host_key_alias": "mi3-debian",
+  "usb_serial": "47814836",
+  "usb_forward": "127.0.0.1:2222 -> device:22",
+  "remote_directory": "/opt/mi3-monitor",
+  "metrics_backend": "127.0.0.1:9080",
+  "startup": "/etc/inittab entry mm (respawn)",
+  "source_notes": "D:\\dev\\tmp\\mi3\\native\\README.md"
+}

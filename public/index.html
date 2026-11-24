@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5fc">
+  <title>Mimi · Your little system companion</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%238b72c9'/%3E%3Ctext y='47' x='10' font-size='44'%3E✿%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/compact.css?v=4"><link rel="stylesheet" href="/character-art.css?v=1"><script src="/app.js?v=7" defer></script><script src="/character-art.js?v=5" type="module"></script>
+</head>
+<body>
+<div class="shell">
+  <header><a class="brand" href="/" aria-label="Mimi home"><span class="brand-flower">✿</span> mimi<span class="brand-label">SYSTEM COMPANION</span></a><div class="connection"><span class="live-dot"></span><span id="connection">Connecting</span><span class="divider"></span><span id="host">mi3-debian</span></div></header>
+  <main>
+    <div class="intro"><div><div class="eyebrow">A LITTLE COMPANY FOR YOUR SERVER</div><h1>Small server. Big heart<span>.</span></h1><p>Your machine’s vitals, with a little personality.</p></div><div class="time-box"><span id="clock">--:--</span><span id="date">TODAY</span></div></div>
+    <div class="dashboard">
+      <section class="companion-panel" aria-label="Animated system companion">
+        <div class="panel-top"><span class="tag"><span>✿</span> GEMINI&#23064;</span><button id="motion" class="icon-button" aria-pressed="false" title="Pause character animation">Ⅱ</button></div>
+        <div class="speech" role="status"><span id="speech">Hi, I’m Mimi! Let me check how our little server is doing.</span><span class="speech-heart">♡</span></div>
+        <button class="girl-button" id="pet" aria-label="Say hello to Mimi">
+        <span class="character-viewport" id="character-viewport"></span><img id="original-character" class="original-character" src="/gemini-chan.jpg" alt="Original Gemini-chan artwork by ZipZipPipe" draggable="false"></button>
+        <div class="character-actions" aria-label="Character interactions"><button type="button" data-character-action="greet">Greet</button><button type="button" data-character-action="happy">Head pat</button><button type="button" data-character-action="wink">Wink</button><button type="button" data-character-action="thinking">Status</button><button type="button" data-character-action="portrait" aria-pressed="false">Portrait</button></div><div class="companion-caption"><span class="mood-dot"></span><span id="mood">Getting settled in</span><small>Move your pointer &middot; tap her head</small></div>
+        <div class="companion-bottom"><span>YOUR SERVER’S LITTLE KEEPER</span><span><a class="art-credit" href="https://www.pixiv.net/artworks/148186519" target="_blank" rel="noopener noreferrer">Gemini-chan art by ZipZipPipe</a></span></div>
+      </section>
+      <section class="vitals" aria-label="Live system metrics">
+        <div class="vitals-heading"><h2>A little health check</h2><span>Updates every 2s</span></div>
+        <div class="metric-grid">
+          <button class="metric cpu" data-metric="cpu"><span class="metric-top"><span class="metric-icon">▧</span><span>CPU</span><span class="metric-note" id="cores">PROCESSOR</span></span><span class="metric-value"><strong id="cpu">--</strong><span>%</span></span><span class="meter"><span id="cpu-bar"></span></span><span class="metric-bottom"><span id="cpu-detail">Waiting for a reading</span><span>working away</span></span></button>
+          <button class="metric ram" data-metric="ram"><span class="metric-top"><span class="metric-icon">▤</span><span>Memory</span><span class="metric-note">RAM</span></span><span class="metric-value"><strong id="ram">--</strong><span>%</span></span><span class="meter"><span id="ram-bar"></span></span><span class="metric-bottom"><span id="ram-detail">Waiting for a reading</span><span>room to think</span></span></button>
+          <button class="metric disk" data-metric="disk"><span class="metric-top"><span class="metric-icon">◫</span><span>Storage</span><span class="metric-note">ROOT /</span></span><span class="metric-value"><strong id="disk">--</strong><span>%</span></span><span class="meter"><span id="disk-bar"></span></span><span class="metric-bottom"><span id="disk-detail">Waiting for a reading</span><span>little treasures</span></span></button>
+          <div class="metric network"><span class="metric-top"><span class="metric-icon">⌁</span><span>Network</span><span class="metric-note">LIVE I/O</span></span><div class="network-values"><div><span class="traffic-label">DOWNLOAD</span><strong id="rx">--</strong></div><div><span class="traffic-label">UPLOAD</span><strong id="tx">--</strong></div></div><svg class="net-chart" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path id="net-path" d="M0 25L300 25"/></svg><span class="metric-bottom"><span>All active interfaces</span><span>hello, world</span></span></div>
+        </div>
+        <section class="postgres-panel" aria-labelledby="postgres-heading">
+          <div class="postgres-heading"><h3 id="postgres-heading">PostgreSQL <span id="pg-version"></span></h3><span id="pg-status" class="pg-status" role="status">Checking</span></div>
+          <dl class="postgres-grid">
+            <div><dt>Connections</dt><dd id="pg-connections">--</dd></div>
+            <div><dt>Active queries</dt><dd id="pg-active">--</dd></div>
+            <div><dt>Database size</dt><dd id="pg-size">--</dd></div>
+            <div><dt>Transactions / s</dt><dd id="pg-tps">--</dd></div>
+            <div><dt>Cache hit rate</dt><dd id="pg-cache">--</dd></div>
+            <div><dt>DB uptime</dt><dd id="pg-uptime">--</dd></div>
+          </dl>
+          <div class="postgres-foot"><span id="pg-detail">Waiting for PostgreSQL</span><span>Checks every 5s</span></div>
+        </section>
+        <section class="history"><div class="history-heading"><h3>A moment in the life</h3><div class="legend"><span class="cpu-key">CPU</span><span class="ram-key">RAM</span><span>Last 60s</span></div></div><div class="chart-wrap"><div class="chart-labels"><span>100%</span><span>50%</span><span>0%</span></div><svg id="history-chart" viewBox="0 0 600 112" preserveAspectRatio="none" role="img" aria-label="CPU and memory history for the last 60 seconds"><path class="gridline" d="M0 1H600M0 56H600M0 111H600"/><path id="ram-path"/><path id="cpu-path"/></svg></div><div class="chart-foot"><span>60 seconds ago</span><span>now</span></div></section>
+        <div class="system-strip"><div><span class="strip-icon">◷</span><span>UPTIME<strong id="uptime">--</strong></span></div><div><span class="strip-icon">♧</span><span>BATTERY<strong id="battery">--</strong></span></div><div><span class="strip-icon">♨</span><span>BATTERY TEMP<strong id="temperature">--</strong></span></div></div>
+      </section>
+    </div>
+    <footer><span><span class="footer-flower">✿</span> A quiet place to watch your server breathe.</span><span id="updated">Waiting for first reading</span></footer>
+  </main>
+</div>
+</body></html>

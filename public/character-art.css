@@ -1,0 +1,26 @@
+.companion-panel{background:radial-gradient(ellipse at 50% 55%,#fffdf9 0,#f8eee6 65%,#f0e4dd 100%);border-color:#e8d9cf}
+.girl-button{position:relative;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.girl-button::after{display:none}
+.character-viewport{position:absolute;inset:0;display:block;mix-blend-mode:multiply;pointer-events:none}
+.character-viewport canvas{display:block;width:100%;height:100%}
+.original-character{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;animation:original-breathe 5s ease-in-out infinite}
+.original-character[hidden]{display:none}
+.character-actions{display:flex;justify-content:center;gap:7px;padding:5px 12px;flex:0 0 auto}
+.character-actions button{border:1px solid #e3d5ca;background:#fff9f2b8;padding:5px 12px;border-radius:20px;color:#8a6656;font-size:12px;line-height:1.2}
+.character-actions button:hover{background:#fff}
+.companion-caption small{font-size:10px}
+.companion-bottom{padding:7px 0 9px}
+.art-credit{color:#a87d64;text-decoration:none}.art-credit:hover{text-decoration:underline}
+.art-heart{position:absolute;top:15%;left:50%;font-size:26px;color:#ca8299;opacity:0;pointer-events:none;animation:art-affection 1.7s ease-out forwards}
+.paused .original-character,.paused .art-heart{animation-play-state:paused}
+@keyframes original-breathe{50%{transform:translateY(-3px)}}
+@keyframes art-affection{0%{opacity:0;transform:translate(var(--offset),10px) scale(.5)}25%{opacity:1}100%{opacity:0;transform:translate(var(--offset),-38px) scale(1.1)}}
+@media(max-width:860px){
+  .companion-panel{grid-template-rows:28px minmax(0,1fr) auto auto auto}
+  .girl-button{grid-row:1 / 6}
+  .character-actions{grid-column:2;grid-row:3;padding:3px 10px 3px 0;gap:5px}
+  .character-actions button{padding:4px 8px;font-size:10px}
+  .companion-caption{grid-row:4}.companion-caption small{font-size:9px}
+  .companion-bottom{grid-row:5;padding:3px 10px 5px 0}
+}
+@media(prefers-reduced-motion:reduce){.original-character,.art-heart{animation:none}}

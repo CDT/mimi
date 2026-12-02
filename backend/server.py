@@ -2,6 +2,7 @@
 """Read-only system metrics, sampled once per two seconds; no dependencies."""
 import json
 import os
+import sys
 from pathlib import Path
 import shutil
 import socket
@@ -9,11 +10,29 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pg_metrics import PostgresMetrics
+from crypto_market import MarketMonitor
+from news_feed import NewsFeed
+from urllib.parse import urlsplit, parse_qs
 
 snapshot = {}
 sampled_at = 0
 lock = threading.Lock()
 pg_snapshot = {'status': 'checking'}
+crypto_market = MarketMonitor()
+news_feed = NewsFeed()
+
+
+def sample_news():
+    while True:
+        news_feed.refresh()
+        time.sleep(120)
+
+
+def sample_crypto():
+    while True:
+        crypto_market.refresh()
+        crypto_market.refresh_references()
+        time.sleep(60)
 
 
 def sample_postgres():
@@ -100,7 +119,33 @@ def sample():
 
 
 class Handler(BaseHTTPRequestHandler):
+    def send_json(self, payload, status=200):
+        body = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
     def do_GET(self):
+        url = urlsplit(self.path)
+        if url.path == '/api/news':
+            self.send_json(news_feed.snapshot())
+            return
+        if url.path == '/api/crypto':
+            self.send_json(crypto_market.snapshot())
+            return
+        if url.path == '/api/crypto/history':
+            query = parse_qs(url.query)
+            try:
+                payload = crypto_market.history(query.get('symbol', [''])[0], query.get('period', [''])[0])
+                self.send_json(payload)
+            except ValueError:
+                self.send_json({'error': 'Unsupported market or period'}, 400)
+            except OSError:
+                self.send_json({'error': 'Price history unavailable'}, 503)
+            return
         if self.path not in ('/api/metrics', '/health'):
             self.send_error(404)
             return
@@ -123,7 +168,15 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class MonitorServer(ThreadingHTTPServer):
+    request_queue_size = 32
+
+
 if __name__ == '__main__':
-    threading.Thread(target=sample_postgres, daemon=True).start()
-    threading.Thread(target=sample, daemon=True).start()
-    ThreadingHTTPServer(('127.0.0.1', 9080), Handler).serve_forever()
+    market_preview = sys.argv[1:] == ['--market-preview']
+    if not market_preview:
+        threading.Thread(target=sample_news, daemon=True).start()
+        threading.Thread(target=sample_postgres, daemon=True).start()
+        threading.Thread(target=sample, daemon=True).start()
+    threading.Thread(target=sample_crypto, daemon=True).start()
+    MonitorServer(('127.0.0.1', 4174 if market_preview else 9080), Handler).serve_forever()

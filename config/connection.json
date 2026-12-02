@@ -1,6 +1,6 @@
 {
-  "dashboard": "http://10.42.129.136/",
-  "host": "10.42.129.136",
+  "dashboard": "http://10.42.8.203/",
+  "host": "10.42.8.203",
   "ssh_port": 22,
   "username": "diy",
   "private_key_path": "C:\\Users\\C\\.ssh\\mi3_debian",

@@ -1,4 +1,4 @@
-param([string]$Command, [string]$Address = '10.42.129.136', [switch]$Usb)
+param([string]$Command, [string]$Address, [switch]$Usb)
 $ErrorActionPreference = 'Stop'
 $port = '22'
 if ($Usb) {
@@ -6,6 +6,9 @@ if ($Usb) {
     if ($LASTEXITCODE -ne 0) { throw 'Connect the phone by USB, then retry.' }
     $Address = '127.0.0.1'
     $port = '2222'
+} elseif (-not $Address) {
+    $settings = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..\config\connection.json') -Raw | ConvertFrom-Json
+    $Address = $settings.host
 }
 $sshArgs = @('-i', (Join-Path $env:USERPROFILE '.ssh\mi3_debian'), '-p', $port,
     '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=yes',

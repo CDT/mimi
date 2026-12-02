@@ -1,0 +1,83 @@
+﻿.mimi-view-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e2dbea;
+  border-radius: 20px;
+  background: #ffffff80;
+}
+.mimi-view-tabs button {
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  padding: 4px 13px;
+  font-size: 10px;
+  color: #786a87;
+}
+.mimi-view-tabs button[aria-pressed=true] { background: #e9e1f5; color: #6d5194; }
+.vitals>[hidden] { display: none !important; }
+.vitals.crypto-open { grid-template-rows: auto minmax(0, 1fr); }
+.vitals.markets-open { grid-template-rows: auto auto; min-width: 0; }
+.shell:has(.markets-open) { height: auto; min-height: 100svh; }
+main:has(.markets-open) { grid-template-rows: auto 1fr auto; }
+.dashboard:has(.markets-open) { grid-template-rows: auto; align-items: start; }
+.dashboard:has(.markets-open) .companion-panel { height: min(590px, max(425px, calc(100svh - 170px))); }
+
+.mimi-market-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 182px), 1fr));
+  gap: 10px;
+}
+.mimi-market-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e2d9ec;
+  border-radius: 13px;
+  background: #ffffffbd;
+  font-variant-numeric: tabular-nums;
+}
+.mimi-card-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.mimi-card-heading h3 { font-size: 12px; color: #615071; }
+.mimi-card-heading span, .mimi-card-price span, .mimi-card-changes dt {
+  font-size: 10px;
+  color: #786a87;
+}
+.mimi-card-price { margin: 8px 0 9px; }
+.mimi-card-price strong { font-size: 23px; font-weight: 650; }
+.mimi-card-changes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding-top: 7px;
+  border-top: 1px solid #ede7f2;
+}
+.mimi-card-changes dd { margin: 2px 0 0; font-size: 11px; font-weight: 650; }
+.mimi-positive { color: #28705b; }
+.mimi-negative { color: #a04459; }
+.mimi-crypto-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-top: 10px;
+  color: #766585;
+  font-size: 10px;
+}
+
+@media (max-width: 860px) {
+  .dashboard:has(.markets-open) { grid-template-rows: auto auto; }
+  .dashboard:has(.markets-open) .companion-panel { height: 165px; }
+  .mimi-view-tabs button { padding-inline: 11px; }
+}
+@media (max-width: 480px) {
+  .mimi-market-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr)); gap: 7px; }
+  .mimi-market-card { padding: 9px; }
+  .mimi-card-price strong { font-size: 20px; }
+}

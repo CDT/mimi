@@ -9,6 +9,8 @@ if [ -f /etc/nginx/sites-available/mi3-monitor ]; then
 fi
 install -m 644 backend/server.py /opt/mi3-monitor/server.py
 install -m 644 backend/pg_metrics.py /opt/mi3-monitor/pg_metrics.py
+install -m 644 backend/crypto_market.py /opt/mi3-monitor/crypto_market.py
+install -m 644 backend/news_feed.py /opt/mi3-monitor/news_feed.py
 cp -R public/. /opt/mi3-monitor/public/
 install -m 755 deploy/start-monitor.sh /usr/local/sbin/mi3-monitor-start
 install -m 644 deploy/nginx.conf /etc/nginx/sites-available/mi3-monitor

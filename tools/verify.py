@@ -8,7 +8,9 @@ compile(Path('/opt/mi3-monitor/server.py').read_text(), 'server.py', 'exec')
 base = 'http://127.0.0.1'
 with urllib.request.urlopen(base + '/') as response:
     assert response.status == 200
-    assert b'Say hello to Mimi' in response.read()
+    page = response.read()
+    assert b'id="mimi-system-tab"' in page
+    assert b'id="postgres-heading"' in page
 for asset in ('app.js', 'style.css'):
     with urllib.request.urlopen(base + '/' + asset) as response:
         assert response.status == 200

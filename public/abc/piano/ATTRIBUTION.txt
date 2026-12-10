@@ -1,0 +1,10 @@
+Salamander Grand Piano by Alexander Holm
+Recordings of a Yamaha C5 acoustic grand piano
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+
+Original library: https://archive.org/details/SalamanderGrandPianoV3
+MP3 distribution: https://github.com/Tonejs/audio/tree/master/salamander
+
+Mimi bundles a subset of the MP3 recordings and repitches nearby notes
+during playback. The bundled MP3 files are unchanged from the MP3 distribution.

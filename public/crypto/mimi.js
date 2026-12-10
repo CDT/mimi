@@ -1,9 +1,10 @@
-import {ASSETS, PERIODS, price, percent} from './market.js?v=5';
+import {ASSETS, PERIODS, price, percent} from './market.js?v=7';
 
 const el = id => document.getElementById(id);
-const panel = el('mimi-crypto'), vitals = panel.parentElement, newsPanel = el('mimi-news');
+const panel = el('mimi-crypto'), vitals = panel.parentElement, newsPanel = el('mimi-news'), filesPanel = el('mimi-files');
+const abcPanel = el('mimi-abc');
 const systemPanels = [...vitals.children].filter(node =>
-  node !== panel && node !== newsPanel && !node.classList.contains('vitals-heading'));
+  node !== panel && node !== newsPanel && node !== filesPanel && node !== abcPanel && !node.classList.contains('vitals-heading'));
 const cards = el('mimi-market-cards');
 const status = el('mimi-crypto-status');
 const quotes = new Map();
@@ -15,16 +16,26 @@ let active = false, refreshing = false, attempted = false;
 function view(name) {
   const markets = name === 'markets' || name === 'crypto';
   const news = name === 'news';
+  const files = name === 'files';
+  const abc = name === 'abc';
+  const system = !markets && !news && !files && !abc;
   active = markets;
   panel.hidden = !markets;
   newsPanel.hidden = !news;
-  systemPanels.forEach(node => { node.hidden = markets || news; });
-  vitals.classList.toggle('crypto-open', markets || news);
+  filesPanel.hidden = !files;
+  abcPanel.hidden = !abc;
+  systemPanels.forEach(node => { node.hidden = !system; });
+  vitals.classList.toggle('crypto-open', !system);
   vitals.classList.toggle('markets-open', markets);
-  el('mimi-system-tab').setAttribute('aria-pressed', String(!markets && !news));
+  vitals.classList.toggle('files-open', files);
+  vitals.classList.toggle('abc-open', abc);
+  el('mimi-system-tab').setAttribute('aria-pressed', String(system));
   el('mimi-crypto-tab').setAttribute('aria-pressed', String(markets));
   el('mimi-news-tab').setAttribute('aria-pressed', String(news));
-  el('mimi-panel-heading').textContent = markets ? '市场行情' : news ? 'A little news break' : 'A little health check';
+  el('mimi-files-tab').setAttribute('aria-pressed', String(files));
+  el('mimi-abc-tab').setAttribute('aria-pressed', String(abc));
+  el('mimi-panel-heading').textContent = markets ? '市场行情'
+    : news ? 'A little news break' : files ? 'File links' : abc ? 'ABC notation transcription' : 'A little health check';
   refreshVisible();
 }
 
@@ -84,6 +95,8 @@ function navigate(name) {
 el('mimi-system-tab').addEventListener('click', () => navigate('system'));
 el('mimi-crypto-tab').addEventListener('click', () => navigate('markets'));
 el('mimi-news-tab').addEventListener('click', () => navigate('news'));
+el('mimi-files-tab').addEventListener('click', () => navigate('files'));
+el('mimi-abc-tab').addEventListener('click', () => navigate('abc'));
 window.addEventListener('hashchange', () => view(location.hash.slice(1)));
 window.addEventListener('online', refreshVisible);
 window.addEventListener('pageshow', event => { if (event.persisted) refreshVisible(); });

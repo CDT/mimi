@@ -3,43 +3,134 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f5fc">
-  <title>Mimi · Your little system companion</title>
+  <title>Mimi · System dashboard</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%238b72c9'/%3E%3Ctext y='47' x='10' font-size='44'%3E✿%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/compact.css?v=4"><link rel="stylesheet" href="/character-art.css?v=1"><script src="/app.js?v=7" defer></script><script src="/character-art.js?v=5" type="module"></script>
-  <link rel="stylesheet" href="/crypto/mimi.css?v=3"><script src="/crypto/mimi.js?v=7" type="module"></script>
+  <link rel="stylesheet" href="/style.css?v=2"><link rel="stylesheet" href="/compact.css?v=5"><script src="/app.js?v=9" defer></script>
+  <link rel="stylesheet" href="/crypto/mimi.css?v=7"><script src="/crypto/mimi.js?v=11" type="module"></script>
   <link rel="stylesheet" href="/news.css?v=1"><script src="/news.js?v=1" type="module"></script>
+  <link rel="stylesheet" href="/files.css?v=8"><script src="/files.js?v=8" type="module"></script>
+  <link rel="stylesheet" href="/abc/abc.css?v=2"><script src="/abc/abc.js?v=2" type="module"></script>
+  <script src="/abc/saved.js?v=1" type="module"></script>
 </head>
 <body>
 <div class="shell">
-  <header><a class="brand" href="/" aria-label="Mimi home"><span class="brand-flower">✿</span> mimi<span class="brand-label">SYSTEM COMPANION</span></a><div class="connection"><span class="live-dot"></span><span id="connection">Connecting</span><span class="divider"></span><span id="host">mi3-debian</span></div></header>
+  <header><a class="brand" href="/" aria-label="Mimi home"><span class="brand-flower">✿</span> mimi<span class="brand-label">SYSTEM MONITOR</span></a><div class="connection"><span class="live-dot"></span><span id="connection">Connecting</span><span class="divider"></span><span id="host">mi3-debian</span></div></header>
   <main>
-    <div class="intro"><div><div class="eyebrow">A LITTLE COMPANY FOR YOUR SERVER</div><h1>Small server. Big heart<span>.</span></h1><p>Your machine’s vitals, with a little personality.</p></div><div class="time-box"><span id="clock">--:--</span><span id="date">TODAY</span></div></div>
+    <div class="intro"><div><div class="eyebrow">SYSTEM OVERVIEW</div><h1>Small server. Big heart<span>.</span></h1><p>Your machine’s vitals, with a little personality.</p></div><div class="time-box"><span id="clock">--:--</span><span id="date">TODAY</span></div></div>
     <div class="dashboard">
-      <section class="companion-panel" aria-label="Animated system companion">
-        <div class="panel-top"><span class="tag"><span>✿</span> GEMINI&#23064;</span><button id="motion" class="icon-button" aria-pressed="false" title="Pause character animation">Ⅱ</button></div>
-        <div class="speech" role="status"><span id="speech">Hi, I’m Mimi! Let me check how our little server is doing.</span><span class="speech-heart">♡</span></div>
-        <button class="girl-button" id="pet" aria-label="Say hello to Mimi">
-        <span class="character-viewport" id="character-viewport"></span><img id="original-character" class="original-character" src="/gemini-chan.jpg" alt="Original Gemini-chan artwork by ZipZipPipe" draggable="false"></button>
-        <div class="character-actions" aria-label="Character interactions"><button type="button" data-character-action="greet">Greet</button><button type="button" data-character-action="happy">Head pat</button><button type="button" data-character-action="wink">Wink</button><button type="button" data-character-action="thinking">Status</button><button type="button" data-character-action="portrait" aria-pressed="false">Portrait</button></div><div class="companion-caption"><span class="mood-dot"></span><span id="mood">Getting settled in</span><small>Move your pointer &middot; tap her head</small></div>
-        <div class="companion-bottom"><span>YOUR SERVER’S LITTLE KEEPER</span><span><a class="art-credit" href="https://www.pixiv.net/artworks/148186519" target="_blank" rel="noopener noreferrer">Gemini-chan art by ZipZipPipe</a></span></div>
-      </section>
       <section class="vitals" aria-label="Mimi dashboard panels">
-        <div class="vitals-heading"><h2 id="mimi-panel-heading">A little health check</h2><div class="mimi-view-tabs" aria-label="Dashboard view"><button id="mimi-system-tab" aria-pressed="true">System</button><button id="mimi-crypto-tab" lang="zh-CN" aria-pressed="false">行情</button><button id="mimi-news-tab" aria-pressed="false">News</button></div></div>
+        <div class="vitals-heading"><h2 id="mimi-panel-heading">A little health check</h2><div class="mimi-view-tabs" aria-label="Dashboard view"><button id="mimi-system-tab" aria-pressed="true">System</button><button id="mimi-crypto-tab" lang="zh-CN" aria-pressed="false">行情</button><button id="mimi-news-tab" aria-pressed="false">News</button><button id="mimi-files-tab" aria-controls="mimi-files" aria-pressed="false">Files</button><button id="mimi-abc-tab" aria-controls="mimi-abc" aria-pressed="false">ABC notation</button></div></div>
         <section id="mimi-crypto" class="mimi-crypto" lang="zh-CN" aria-label="市场行情" hidden>
           <div id="mimi-market-cards" class="mimi-market-cards"></div>
           <div class="mimi-crypto-foot"><span id="mimi-crypto-status" role="status">正在同步行情</span><span>Binance · 新浪财经 · 行情可能延迟</span></div>
         </section>
         <section id="mimi-news" class="mimi-news" aria-label="Latest rolling news" hidden>
-          <div class="mimi-news-top"><div><span class="mimi-news-eyebrow">A WINDOW TO THE WORLD</span><h3>Fresh off the wire<span>.</span></h3><p>A little news break, with Mimi keeping you company.</p></div><span id="mimi-news-status" role="status">Checking sources</span></div>
+          <div class="mimi-news-top"><div><span class="mimi-news-eyebrow">A WINDOW TO THE WORLD</span><h3>Fresh off the wire<span>.</span></h3><p>Headlines from news, tech, and crypto.</p></div><span id="mimi-news-status" role="status">Checking sources</span></div>
           <div class="mimi-news-controls"><div class="mimi-news-categories" aria-label="News category"><button data-news-category="all" aria-pressed="true">All</button><button data-news-category="general" aria-pressed="false">General</button><button data-news-category="technology" aria-pressed="false">Tech</button><button data-news-category="crypto" aria-pressed="false">Crypto</button></div><div class="mimi-news-actions"><button id="mimi-news-pause" aria-pressed="false">Ⅱ Pause</button><button id="mimi-news-refresh" aria-label="Refresh news headlines">↻ Refresh</button></div></div>
           <div class="mimi-news-caption"><span id="mimi-news-count">Waiting for headlines</span><span class="mimi-news-motion" id="mimi-news-motion">Rolling headlines</span></div>
           <div class="mimi-news-viewport" id="mimi-news-viewport" tabindex="0" role="region" aria-label="News headlines. Hover or focus to pause automatic scrolling."><ol class="mimi-news-items" id="mimi-news-items"></ol><p class="mimi-news-empty" id="mimi-news-empty">Checking the latest headlines…</p></div>
           <div class="mimi-news-foot"><span id="mimi-news-updated">Checking news sources…</span><span id="mimi-news-sources">NPR · Hacker News · Cointelegraph</span><span>Headlines link to their publishers · Hover to pause, scroll to explore.</span></div>
         </section>
+        <section id="mimi-files" class="mimi-files" aria-labelledby="mimi-panel-heading" hidden>
+          <div class="mimi-browser-root">
+            <div class="mimi-browser-row" id="mimi-file-root"><span class="mimi-browser-name">/</span></div>
+            <ul class="mimi-browser-list" id="mimi-file-list" aria-label="Uploaded files and folders"></ul>
+          </div>
+          <div class="mimi-browser-tools">
+            <button type="button" id="mimi-backup">Backup</button>
+            <a href="/api/files/download" download="mimi-files.zip">Download all <span>(ZIP)</span></a>
+            <button type="button" id="mimi-restore">Restore from backup</button>
+          </div>
+          <dl class="mimi-backup-info">
+            <div><dt>Backup destination</dt><dd id="mimi-backup-destination">Checking…</dd></div>
+            <div><dt>Last successful backup</dt><dd id="mimi-backup-time">Checking…</dd></div>
+          </dl>
+          <p class="mimi-browser-status" id="mimi-backup-status" role="status"></p>
+          <input id="mimi-file-input" type="file" multiple hidden>
+          <p class="mimi-browser-status" id="mimi-file-status" role="status"></p>
+          <p class="mimi-browser-status" id="mimi-file-tree-status" role="status"></p>
+          <dialog id="mimi-folder-dialog" aria-labelledby="mimi-folder-title">
+            <form id="mimi-folder-form">
+              <h3 id="mimi-folder-title">Create folder</h3>
+              <p id="mimi-folder-parent"></p>
+              <label for="mimi-folder-name">Folder name</label>
+              <input id="mimi-folder-name" type="text" required autofocus>
+              <p class="mimi-browser-status" id="mimi-folder-error" role="alert"></p>
+              <div class="mimi-dialog-actions">
+                <button id="mimi-folder-cancel" type="button">Cancel</button>
+                <button id="mimi-folder-save" type="submit">Create</button>
+              </div>
+            </form>
+          </dialog>
+          <dialog id="mimi-restore-dialog" aria-labelledby="mimi-restore-title" aria-describedby="mimi-restore-warning">
+            <form id="mimi-restore-form">
+              <h3 id="mimi-restore-title">Restore from backup</h3>
+              <p id="mimi-restore-warning"><strong>This replaces the entire uploaded file tree.</strong> Files on Mimi that are missing from the backup will be deleted. Matching files will be overwritten. Existing links may stop working.</p>
+              <p id="mimi-restore-source"></p>
+              <p id="mimi-restore-status" role="status"></p>
+              <div id="mimi-restore-review" hidden></div>
+              <div id="mimi-restore-confirmation" hidden>
+                <label for="mimi-restore-word">Type RESTORE to confirm</label>
+                <input id="mimi-restore-word" type="text" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="mimi-dialog-actions">
+                <button id="mimi-restore-cancel" type="button" autofocus>Cancel</button>
+                <button id="mimi-restore-check" type="button">Check backup</button>
+                <button id="mimi-restore-apply" type="submit" disabled hidden>Replace uploaded files</button>
+              </div>
+            </form>
+          </dialog>
+          <dialog id="mimi-delete-dialog" aria-labelledby="mimi-delete-title" aria-describedby="mimi-delete-warning">
+            <form id="mimi-delete-form">
+              <h3 id="mimi-delete-title">Delete from Mimi</h3>
+              <p id="mimi-delete-target"></p>
+              <p id="mimi-delete-warning"></p>
+              <div id="mimi-delete-confirmation" hidden>
+                <label for="mimi-delete-word">Type DELETE to confirm</label>
+                <input id="mimi-delete-word" type="text" autocomplete="off" spellcheck="false">
+              </div>
+              <p class="mimi-browser-status" id="mimi-delete-status" role="status"></p>
+              <div class="mimi-dialog-actions">
+                <button id="mimi-delete-cancel" type="button" autofocus>Cancel</button>
+                <button id="mimi-delete-apply" type="submit" disabled>Delete permanently</button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+        <section id="mimi-abc" class="mimi-abc" aria-labelledby="mimi-panel-heading" hidden>
+          <div class="mimi-abc-editor">
+            <label for="mimi-abc-source">ABC source</label>
+            <textarea id="mimi-abc-source" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste ABC notation here"></textarea>
+            <div class="mimi-abc-actions">
+              <button id="mimi-abc-play" type="button" disabled>Play</button>
+              <button id="mimi-abc-stop" type="button" disabled>Stop</button>
+              <button id="mimi-abc-save" type="button" disabled>Save to server</button>
+              <button id="mimi-abc-download" type="button" disabled>Download .abc</button>
+            </div>
+            <p id="mimi-abc-playback-status" role="status"></p>
+            <div class="mimi-abc-library">
+              <label for="mimi-abc-saved">Saved transcriptions</label>
+              <div class="mimi-abc-actions">
+                <select id="mimi-abc-saved" disabled><option value="">No saved transcriptions</option></select>
+                <button id="mimi-abc-open" type="button" disabled>Open</button>
+              </div>
+              <p id="mimi-abc-save-status" role="status"></p>
+            </div>
+            <p class="mimi-abc-credit">Piano recordings by Alexander Holm. <a href="/abc/piano/ATTRIBUTION.txt">Sample credits</a></p>
+          </div>
+          <div class="mimi-abc-preview">
+            <div class="mimi-abc-preview-heading">
+              <h3 id="mimi-abc-score-heading">Sheet music</h3>
+              <label id="mimi-abc-tune-picker" hidden>Tune <select id="mimi-abc-tune"></select></label>
+            </div>
+            <p id="mimi-abc-preview-status" role="status">Paste ABC notation to preview the sheet music.</p>
+            <div id="mimi-abc-score" aria-labelledby="mimi-abc-score-heading" role="region" hidden></div>
+          </div>
+        </section>
         <div class="metric-grid">
-          <button class="metric cpu" data-metric="cpu"><span class="metric-top"><span class="metric-icon">▧</span><span>CPU</span><span class="metric-note" id="cores">PROCESSOR</span></span><span class="metric-value"><strong id="cpu">--</strong><span>%</span></span><span class="meter"><span id="cpu-bar"></span></span><span class="metric-bottom"><span id="cpu-detail">Waiting for a reading</span><span>working away</span></span></button>
-          <button class="metric ram" data-metric="ram"><span class="metric-top"><span class="metric-icon">▤</span><span>Memory</span><span class="metric-note">RAM</span></span><span class="metric-value"><strong id="ram">--</strong><span>%</span></span><span class="meter"><span id="ram-bar"></span></span><span class="metric-bottom"><span id="ram-detail">Waiting for a reading</span><span>room to think</span></span></button>
-          <button class="metric disk" data-metric="disk"><span class="metric-top"><span class="metric-icon">◫</span><span>Storage</span><span class="metric-note">ROOT /</span></span><span class="metric-value"><strong id="disk">--</strong><span>%</span></span><span class="meter"><span id="disk-bar"></span></span><span class="metric-bottom"><span id="disk-detail">Waiting for a reading</span><span>little treasures</span></span></button>
+          <div class="metric cpu"><span class="metric-top"><span class="metric-icon">▧</span><span>CPU</span><span class="metric-note" id="cores">PROCESSOR</span></span><span class="metric-value"><strong id="cpu">--</strong><span>%</span></span><span class="meter"><span id="cpu-bar"></span></span><span class="metric-bottom"><span id="cpu-detail">Waiting for a reading</span><span>working away</span></span></div>
+          <div class="metric ram"><span class="metric-top"><span class="metric-icon">▤</span><span>Memory</span><span class="metric-note">RAM</span></span><span class="metric-value"><strong id="ram">--</strong><span>%</span></span><span class="meter"><span id="ram-bar"></span></span><span class="metric-bottom"><span id="ram-detail">Waiting for a reading</span><span>room to think</span></span></div>
+          <div class="metric disk"><span class="metric-top"><span class="metric-icon">◫</span><span>Storage</span><span class="metric-note">ROOT /</span></span><span class="metric-value"><strong id="disk">--</strong><span>%</span></span><span class="meter"><span id="disk-bar"></span></span><span class="metric-bottom"><span id="disk-detail">Waiting for a reading</span><span>little treasures</span></span></div>
           <div class="metric network"><span class="metric-top"><span class="metric-icon">⌁</span><span>Network</span><span class="metric-note">LIVE I/O</span></span><div class="network-values"><div><span class="traffic-label">DOWNLOAD</span><strong id="rx">--</strong></div><div><span class="traffic-label">UPLOAD</span><strong id="tx">--</strong></div></div><svg class="net-chart" viewBox="0 0 300 26" preserveAspectRatio="none" aria-hidden="true"><path id="net-path" d="M0 25L300 25"/></svg><span class="metric-bottom"><span>All active interfaces</span><span>hello, world</span></span></div>
         </div>
         <section class="postgres-panel" aria-labelledby="postgres-heading">

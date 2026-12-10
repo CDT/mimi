@@ -6,14 +6,7 @@
     "preview:crypto": "node tools/preview-crypto.mjs",
     "test:crypto": "node tests/test-crypto.mjs && node tests/test-mimi-crypto.mjs",
     "test:news": "node tests/test-news.mjs",
-    "build": "esbuild src/character-art.js --bundle --minify --format=esm --target=es2022 --outfile=public/character-art.js",
-    "test": "node tests/test-art.mjs && node tests/test-facial-rig.mjs && node tests/test-dashboard.mjs",
+    "test": "node tests/test-dashboard.mjs",
     "test:backend": "python -B -m unittest discover -s tests -p \"test_*.py\""
-  },
-  "dependencies": {
-    "three": "0.180.0"
-  },
-  "devDependencies": {
-    "esbuild": "0.25.11"
   }
 }

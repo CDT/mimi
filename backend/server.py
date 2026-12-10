@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only system metrics, sampled once per two seconds; no dependencies."""
+"""Serve Mimi dashboard APIs on loopback using the Python standard library."""
 import json
 import os
 import sys
@@ -11,6 +11,9 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pg_metrics import PostgresMetrics
 from crypto_market import MarketMonitor
+from file_links import FileLinks
+from file_backup import FileBackup
+from file_restore import FileRestore
 from news_feed import NewsFeed
 from urllib.parse import urlsplit, parse_qs
 
@@ -20,6 +23,9 @@ lock = threading.Lock()
 pg_snapshot = {'status': 'checking'}
 crypto_market = MarketMonitor()
 news_feed = NewsFeed()
+file_links = FileLinks(os.environ.get('MI3_UPLOAD_DIR', '/var/lib/mi3-monitor/uploads'))
+file_backup = FileBackup(file_links, os.environ.get('MI3_BACKUP_CONFIG', '/etc/mi3-monitor/backup.json'))
+file_restore = FileRestore(file_backup)
 
 
 def sample_news():
@@ -130,6 +136,26 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlsplit(self.path)
+        if url.path == '/api/files':
+            file_links.tree(self)
+            return
+        if url.path == '/api/files/download':
+            file_links.download(self)
+            return
+        if url.path == '/api/files/delete':
+            file_links.delete(self, review_only=True)
+            return
+        if url.path == '/api/files/backup':
+            self.send_json(file_backup.snapshot())
+            return
+        if url.path == '/api/files/restore':
+            review = file_restore.snapshot(self.headers.get('X-Mimi-Restore-Check', ''))
+            self.send_json(review or {'error': 'No matching restore check. Check the backup again.'},
+                           200 if review else 404)
+            return
+        if url.path.startswith('/files/'):
+            file_links.serve(self, url.path)
+            return
         if url.path == '/api/news':
             self.send_json(news_feed.snapshot())
             return
@@ -163,6 +189,63 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def do_HEAD(self):
+        path = urlsplit(self.path).path
+        if path.startswith('/files/'):
+            file_links.serve(self, path, head=True)
+        else:
+            self.send_error(404)
+
+    def do_POST(self):
+        path = urlsplit(self.path).path
+        if path == '/api/files/backup':
+            if self.headers.get('X-Mimi-Backup') != '1':
+                self.send_json({'error': 'Expected a backup request.'}, 400)
+                return
+            started = file_backup.start()
+            result = file_backup.snapshot()
+            if not started and result['restore_in_progress']:
+                result = {**result, 'state': 'error', 'error': 'Finish or cancel the restore before backing up.'}
+            self.send_json(result, 202 if started else 409)
+        elif path == '/api/files':
+            file_links.upload(self)
+        elif path == '/api/files/restore/check':
+            if self.headers.get('X-Mimi-Restore') != 'CHECK':
+                self.send_json({'error': 'Expected a restore check request.'}, 400)
+                return
+            token = file_restore.start()
+            self.send_json({'token': token} if token else {'error': 'Another backup or restore is in progress.'},
+                           202 if token else 409)
+        elif path == '/api/files/restore':
+            if self.headers.get('X-Mimi-Restore') != 'RESTORE':
+                self.send_json({'error': 'Type RESTORE to confirm replacement.'}, 400)
+                return
+            confirmed = file_restore.confirm(self.headers.get('X-Mimi-Restore-Check', ''))
+            self.send_json({'state': 'restoring'} if confirmed else {'error': 'Check the backup again before restoring.'},
+                           202 if confirmed else 409)
+        elif path == '/api/files/restore/cancel':
+            cancelled = file_restore.cancel(self.headers.get('X-Mimi-Restore-Check', ''))
+            self.send_json({'state': 'cancelled'} if cancelled else {'error': 'No matching restore check to cancel.'},
+                           200 if cancelled else 409)
+        else:
+            self.send_error(404)
+
+    def do_PUT(self):
+        if urlsplit(self.path).path == '/api/files':
+            file_links.create_folder(self)
+        else:
+            self.send_error(404)
+
+    def do_DELETE(self):
+        if urlsplit(self.path).path != '/api/files/delete':
+            self.send_error(404)
+            return
+        with file_backup.lock:
+            if file_backup.status['state'] == 'running':
+                self.send_json({'error': 'Wait for the backup to finish before deleting.'}, 409)
+                return
+            file_links.delete(self)
 
     def log_message(self, *args):
         pass

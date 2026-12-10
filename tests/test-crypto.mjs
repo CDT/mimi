@@ -1,12 +1,9 @@
 ﻿import assert from 'node:assert/strict';
 import {ASSETS, PERIODS, price, percent} from '../public/crypto/market.js';
 
-assert.equal(ASSETS.length, 15);
-assert.equal(new Set(ASSETS.map(asset => asset.symbol)).size, 15);
-for (const symbol of ['BTC', 'GC', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA',
-  'IXIC', 'SPX', '000001', '399001', '399006', '000300']) {
-  assert(ASSETS.some(asset => asset.symbol === symbol));
-}
+assert.deepEqual(ASSETS.map(asset => asset.symbol), [
+  'BTC', 'GC', 'IXIC', 'SPX', '000001', '000300',
+]);
 assert.deepEqual(PERIODS.map(([period]) => period), ['1d', '7d', '30d']);
 assert.equal(price(null), '—');
 assert.equal(price(1234.567), '1,235');

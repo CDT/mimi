@@ -1,13 +1,12 @@
 import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
-const character=process.argv[2] ?? 'gemini';
+const character=process.argv[2] ?? 'claude';
 const artworks={
-  gemini:{file:'zipzippipe-pixiv-148186519-p04.jpg',total:9087735,hash:'1353cf80c62b1841f0b59671a693aef945a297c586c9ad32f1a36efc5e3e15ab'},
   claude:{file:'zipzippipe-pixiv-148186519-p02.jpg',total:10689595,hash:'6fb3d6568ccd23cea1437226947276ab052bcdd47d6b7d55d8b5ca148c779782'}
 };
 const artwork=artworks[character];
-if(!artwork)throw new Error('Choose gemini or claude');
+if(!artwork)throw new Error('Choose claude');
 const url=`https://fastly.jsdelivr.net/gh/shuaizenge/ai-girls@main/characters/${character}/adult/${artwork.file}`;
 const total=artwork.total, chunk=131072, directory=`references/${character}-artwork-chunks`;
 mkdirSync(directory,{recursive:true});

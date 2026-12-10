@@ -12,9 +12,10 @@ const node = id => {
   return nodes.get(id);
 };
 const panel = node('mimi-crypto'), heading = node('heading'), system = node('system'), news = node('mimi-news');
+const files = node('mimi-files'), abc = node('mimi-abc');
 const cards = node('mimi-market-cards');
 heading.classList.contains = name => name === 'vitals-heading';
-panel.parentElement = {children: [heading, panel, news, system], classList: {toggle() {}}};
+panel.parentElement = {children: [heading, panel, news, files, abc, system], classList: {toggle() {}}};
 let calls = 0, fail = false, poll;
 const now = Date.now() / 1000;
 const location = {hash: '', pathname: '/', search: ''};
@@ -30,6 +31,9 @@ const context = vm.createContext({...market,
       return {assets: [
         {symbol: 'BTC', price: 1234.56, changes: {'1d': 2, '7d': -3, '30d': 4}, updated: now, fetched_at: now},
         {symbol: 'GC', price: 2345.67, changes: {'1d': 0}, updated: now, fetched_at: now},
+        {symbol: 'AAPL', price: 200, updated: now, fetched_at: now},
+        {symbol: '399001', price: 12000, updated: now, fetched_at: now},
+        {symbol: '399006', price: 3000, updated: now, fetched_at: now},
       ]};
     }};
   },
@@ -43,8 +47,9 @@ assert.equal(panel.hidden, false);
 assert.equal(system.hidden, true);
 assert.equal(location.hash, '#markets');
 assert.equal(calls, 1);
-assert.equal((cards.innerHTML.match(/<article /g) || []).length, 15);
-assert.equal((cards.innerHTML.match(/<dt>/g) || []).length, 45);
+assert.equal((cards.innerHTML.match(/<article /g) || []).length, 6);
+assert.equal((cards.innerHTML.match(/<dt>/g) || []).length, 18);
+assert.doesNotMatch(cards.innerHTML, /AAPL|399001|399006/);
 assert.match(cards.innerHTML, />1,235</);
 assert.match(cards.innerHTML, /1 日.*?\+2\.00%.*?1 周.*?-3\.00%.*?1 月.*?\+4\.00%/);
 assert.match(cards.innerHTML, />2,346<.*?0\.00%.*?1 周.*?>—<.*?1 月.*?>—</);
@@ -57,7 +62,21 @@ assert.equal(news.hidden, false);
 assert.equal(panel.hidden, true);
 await poll();
 assert.equal(calls, 2);
+node('mimi-files-tab').handlers.click();
+assert.equal(location.hash, '#files');
+assert.equal(files.hidden, false);
+assert.equal(node('mimi-files-tab').attributes['aria-pressed'], 'true');
+assert.equal(news.hidden, true);
+assert.equal(system.hidden, true);
+node('mimi-abc-tab').handlers.click();
+assert.equal(location.hash, '#abc');
+assert.equal(abc.hidden, false);
+assert.equal(node('mimi-abc-tab').attributes['aria-pressed'], 'true');
+assert.equal(files.hidden, true);
+assert.equal(system.hidden, true);
 node('mimi-system-tab').handlers.click();
 assert.equal(news.hidden, true);
+assert.equal(files.hidden, true);
+assert.equal(abc.hidden, true);
 assert.equal(system.hidden, false);
 console.log('PASS: direct card display, one shared request, missing history and offline values');

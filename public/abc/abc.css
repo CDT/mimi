@@ -1,0 +1,91 @@
+.mimi-abc {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.mimi-abc-editor,
+.mimi-abc-preview {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e2d9ec;
+  border-radius: 17px;
+  background: #ffffffbd;
+}
+
+.mimi-abc label,
+.mimi-abc h3 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#mimi-abc-source {
+  width: 100%;
+  min-height: 275px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid #dcd2e8;
+  border-radius: 9px;
+  background: #faf7fd;
+  color: #3e354e;
+  font: 14px/1.55 Consolas, monospace;
+  tab-size: 4;
+}
+
+.mimi-abc-actions,
+.mimi-abc-preview-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mimi-abc-preview-heading { justify-content: space-between; }
+
+.mimi-abc-library {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #ebe4f1;
+}
+
+.mimi-abc-library select { flex: 1; min-width: 0; max-width: 100%; }
+
+.mimi-abc-actions button,
+.mimi-abc select {
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid #dcd2e8;
+  border-radius: 8px;
+  background: #fff;
+  color: #514063;
+  font: 600 12px "Segoe UI", system-ui, sans-serif;
+}
+
+.mimi-abc select { max-width: min(50vw, 260px); }
+.mimi-abc :is(textarea, select):focus-visible { outline: 2px solid #8b70bd; outline-offset: 2px; }
+#mimi-abc-play { background: #6d5194; border-color: #6d5194; color: #fff; }
+.mimi-abc-actions button:hover:not(:disabled) { filter: brightness(.94); }
+.mimi-abc-actions button:disabled { opacity: .52; cursor: default; }
+
+.mimi-abc p { margin: 0; color: #6f607d; font-size: 12px; line-height: 1.5; }
+.mimi-abc p:empty { display: none; }
+.mimi-abc-credit a { color: #6d5194; }
+
+#mimi-abc-score {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #ebe4f1;
+  border-radius: 9px;
+  background: #fff;
+}
+
+@media (max-width: 700px) {
+  .mimi-abc { grid-template-columns: minmax(0, 1fr); }
+  .mimi-abc-editor, .mimi-abc-preview { padding: 14px; }
+  #mimi-abc-source { min-height: 200px; }
+  #mimi-abc-score { padding: 4px; }
+}

@@ -1,4 +1,8 @@
 node_modules/
 references/
+.preview-uploads/
+/.backup-status.json
+/.restore-*/
+/.delete-*/
 __pycache__/
 *.pyc

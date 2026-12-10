@@ -15,13 +15,13 @@
   color: #786a87;
 }
 .mimi-view-tabs button[aria-pressed=true] { background: #e9e1f5; color: #6d5194; }
+.vitals-heading { gap: 8px; flex-wrap: wrap; }
 .vitals>[hidden] { display: none !important; }
 .vitals.crypto-open { grid-template-rows: auto minmax(0, 1fr); }
-.vitals.markets-open { grid-template-rows: auto auto; min-width: 0; }
-.shell:has(.markets-open) { height: auto; min-height: 100svh; }
-main:has(.markets-open) { grid-template-rows: auto 1fr auto; }
-.dashboard:has(.markets-open) { grid-template-rows: auto; align-items: start; }
-.dashboard:has(.markets-open) .companion-panel { height: min(590px, max(425px, calc(100svh - 170px))); }
+.vitals:is(.markets-open, .files-open, .abc-open) { grid-template-rows: auto auto; min-width: 0; }
+.shell:has(.markets-open, .files-open, .abc-open) { height: auto; min-height: 100svh; }
+main:has(.markets-open, .files-open, .abc-open) { grid-template-rows: auto 1fr auto; }
+.dashboard:has(.markets-open, .files-open, .abc-open) { grid-template-rows: auto; align-items: start; }
 
 .mimi-market-cards {
   display: grid;
@@ -72,8 +72,6 @@ main:has(.markets-open) { grid-template-rows: auto 1fr auto; }
 }
 
 @media (max-width: 860px) {
-  .dashboard:has(.markets-open) { grid-template-rows: auto auto; }
-  .dashboard:has(.markets-open) .companion-panel { height: 165px; }
   .mimi-view-tabs button { padding-inline: 11px; }
 }
 @media (max-width: 480px) {

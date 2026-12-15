@@ -14,6 +14,7 @@ install -m 644 backend/news_feed.py /opt/mi3-monitor/news_feed.py
 install -m 644 backend/file_links.py /opt/mi3-monitor/file_links.py
 install -m 644 backend/file_backup.py /opt/mi3-monitor/file_backup.py
 install -m 644 backend/file_restore.py /opt/mi3-monitor/file_restore.py
+install -m 644 backend/file_clipboard.py /opt/mi3-monitor/file_clipboard.py
 install -d -m 700 -o diy -g "$(id -gn diy)" /var/lib/mi3-monitor
 install -d -m 700 -o diy -g "$(id -gn diy)" /var/lib/mi3-monitor/uploads
 install -m 755 deploy/start-monitor.sh /usr/local/sbin/mi3-monitor-start

@@ -267,11 +267,56 @@ const backup = el('mimi-backup');
 const backupStatus = el('mimi-backup-status');
 const backupDestination = el('mimi-backup-destination');
 const backupTime = el('mimi-backup-time');
+const backupProgress = el('mimi-backup-progress');
+const backupProgressSummary = el('mimi-backup-progress-summary');
+const backupProgressPercent = el('mimi-backup-progress-percent');
+const backupProgressBar = el('mimi-backup-progress-bar');
+const backupProgressDetail = el('mimi-backup-progress-detail');
+let backupPolling = false;
+
 async function requestFiles(path, options = {}) {
   const response = await fetch('/api/files/' + path, {...options, signal: AbortSignal.timeout(10000)});
   const result = await response.json().catch(() => null);
   if (!response.ok || !result) throw new Error(result?.error || 'Could not reach the file service.');
   return result;
+}
+
+function formatBytes(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KiB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MiB';
+}
+
+function showBackupProgress(result) {
+  const running = result?.state === 'running';
+  backupProgress.hidden = !running;
+  if (!running) {
+    backupProgressDetail.textContent = '';
+    return;
+  }
+  const count = Number(result.count) || 0;
+  const totalFiles = Number(result.total_files) || 0;
+  const bytes = Number(result.bytes) || 0;
+  const totalBytes = Number(result.total_bytes) || 0;
+  let percent = 0;
+  if (totalBytes > 0) percent = Math.round((bytes / totalBytes) * 100);
+  else if (totalFiles > 0) percent = Math.round((count / totalFiles) * 100);
+  percent = Math.max(0, Math.min(100, percent));
+
+  if (result.phase === 'connecting') {
+    backupProgressSummary.textContent = totalFiles
+      ? 'Connecting to backup share (' + totalFiles + (totalFiles === 1 ? ' file' : ' files') + ', ' + formatBytes(totalBytes) + ')…'
+      : 'Connecting to backup share…';
+  } else if (totalFiles > 0) {
+    backupProgressSummary.textContent = 'Copying ' + count + ' / ' + totalFiles
+      + (totalFiles === 1 ? ' file' : ' files') + ' · ' + formatBytes(bytes) + ' / ' + formatBytes(totalBytes);
+  } else {
+    backupProgressSummary.textContent = 'Preparing backup…';
+  }
+  backupProgressPercent.textContent = percent + '%';
+  backupProgressBar.value = percent;
+  backupProgressDetail.textContent = result.current ? 'Current: ' + result.current : '';
 }
 
 function showBackupInfo(result) {
@@ -282,9 +327,42 @@ function showBackupInfo(result) {
     : 'No completed backup recorded';
 }
 
+async function pollBackup(initial) {
+  if (backupPolling) return;
+  backupPolling = true;
+  backup.disabled = true;
+  try {
+    let result = initial;
+    while (result.state === 'running') {
+      showBackupProgress(result);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const response = await fetch('/api/files/backup', {signal: AbortSignal.timeout(10000)});
+      if (!response.ok) throw new Error('Could not check backup status.');
+      result = await response.json();
+    }
+    showBackupProgress(result);
+    showBackupInfo(result);
+    if (result.state !== 'complete') throw new Error(result.error || 'Backup did not complete.');
+    const count = result.count;
+    const size = Number.isFinite(result.bytes) ? ' (' + formatBytes(result.bytes) + ')' : '';
+    backupStatus.textContent = 'Backed up ' + count + (count === 1 ? ' file' : ' files') + size + '.';
+  } catch (error) {
+    showBackupProgress(null);
+    backupStatus.textContent = error.message;
+  } finally {
+    backupPolling = false;
+    backup.disabled = false;
+  }
+}
+
 async function loadBackupInfo() {
   try {
-    showBackupInfo(await requestFiles('backup'));
+    const result = await requestFiles('backup');
+    showBackupInfo(result);
+    if (result.state === 'running') {
+      backupStatus.textContent = '';
+      pollBackup(result);
+    }
   } catch {
     backupDestination.textContent = 'Unavailable';
     backupTime.textContent = 'Unavailable';
@@ -292,29 +370,22 @@ async function loadBackupInfo() {
 }
 
 backup.addEventListener('click', async () => {
+  if (backupPolling) return;
   backup.disabled = true;
-  backupStatus.textContent = 'Backing up files…';
+  backupStatus.textContent = '';
+  showBackupProgress({state: 'running', phase: 'preparing'});
   try {
-    let response = await fetch('/api/files/backup', {
+    const response = await fetch('/api/files/backup', {
       method: 'POST',
       headers: {'X-Mimi-Backup': '1'},
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok && response.status !== 409) throw new Error('Could not start the backup.');
-    let result = await response.json();
-    while (result.state === 'running') {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      response = await fetch('/api/files/backup', {signal: AbortSignal.timeout(10000)});
-      if (!response.ok) throw new Error('Could not check backup status.');
-      result = await response.json();
-    }
-    showBackupInfo(result);
-    if (result.state !== 'complete') throw new Error(result.error || 'Backup did not complete.');
-    const count = result.count;
-    backupStatus.textContent = 'Backed up ' + count + (count === 1 ? ' file.' : ' files.');
+    const result = await response.json();
+    await pollBackup(result);
   } catch (error) {
+    showBackupProgress(null);
     backupStatus.textContent = error.message;
-  } finally {
     backup.disabled = false;
   }
 });
@@ -529,12 +600,157 @@ el('mimi-delete-form').addEventListener('submit', async event => {
   }
 });
 
+const clipboardText = el('mimi-clipboard-text');
+const clipboardSave = el('mimi-clipboard-save');
+const clipboardCopy = el('mimi-clipboard-copy');
+const clipboardRefresh = el('mimi-clipboard-refresh');
+const clipboardClear = el('mimi-clipboard-clear');
+const clipboardUpdated = el('mimi-clipboard-updated');
+const clipboardStatus = el('mimi-clipboard-status');
+const maxClipboardBytes = 256 * 1024;
+let clipboardSavedText = '';
+let clipboardDirty = false;
+let clipboardBusy = false;
+let clipboardRequest = 0;
+
+function updateClipboardControls() {
+  clipboardSave.disabled = clipboardBusy;
+  clipboardRefresh.disabled = clipboardBusy;
+  clipboardCopy.disabled = clipboardBusy || !clipboardText.value;
+  clipboardClear.disabled = clipboardBusy || (!clipboardText.value && !clipboardSavedText);
+}
+
+function showClipboardUpdated(updatedAt) {
+  clipboardUpdated.textContent = updatedAt
+    ? 'Saved ' + new Date(updatedAt).toLocaleString()
+    : 'Nothing saved yet';
+}
+
+async function loadClipboard(force = false) {
+  const request = ++clipboardRequest;
+  if (force) {
+    clipboardBusy = true;
+    updateClipboardControls();
+    clipboardStatus.textContent = 'Refreshing clipboard…';
+  }
+  try {
+    const result = await requestFiles('clipboard');
+    if (request !== clipboardRequest) return;
+    clipboardSavedText = typeof result.text === 'string' ? result.text : '';
+    if (force || !clipboardDirty) {
+      clipboardText.value = clipboardSavedText;
+      clipboardDirty = false;
+    }
+    showClipboardUpdated(result.updated_at);
+    if (force) {
+      clipboardStatus.textContent = clipboardSavedText ? 'Loaded saved clipboard.' : 'Clipboard is empty.';
+    }
+  } catch (error) {
+    if (request !== clipboardRequest) return;
+    if (force) {
+      clipboardStatus.textContent = error.message;
+    } else if (!clipboardSavedText) {
+      clipboardUpdated.textContent = 'Unavailable';
+    }
+  } finally {
+    if (force && request === clipboardRequest) clipboardBusy = false;
+    updateClipboardControls();
+  }
+}
+
+async function saveClipboard() {
+  if (clipboardBusy) return;
+  const text = clipboardText.value;
+  if (new TextEncoder().encode(text).length > maxClipboardBytes) {
+    clipboardStatus.textContent = 'Clipboard text exceeds the 256 KiB limit.';
+    return;
+  }
+  clipboardBusy = true;
+  updateClipboardControls();
+  clipboardStatus.textContent = 'Saving…';
+  try {
+    const result = await requestFiles('clipboard', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({text}),
+    });
+    clipboardSavedText = typeof result.text === 'string' ? result.text : '';
+    clipboardText.value = clipboardSavedText;
+    clipboardDirty = false;
+    showClipboardUpdated(result.updated_at);
+    clipboardStatus.textContent = clipboardSavedText ? 'Saved to shared clipboard.' : 'Clipboard cleared.';
+  } catch (error) {
+    clipboardStatus.textContent = error.message;
+  } finally {
+    clipboardBusy = false;
+    updateClipboardControls();
+  }
+}
+
+async function clearClipboard() {
+  if (clipboardBusy) return;
+  if (!clipboardSavedText) {
+    clipboardText.value = '';
+    clipboardDirty = false;
+    clipboardStatus.textContent = 'Clipboard cleared.';
+    updateClipboardControls();
+    return;
+  }
+  clipboardBusy = true;
+  updateClipboardControls();
+  clipboardStatus.textContent = 'Clearing…';
+  try {
+    const result = await requestFiles('clipboard', {method: 'DELETE'});
+    clipboardSavedText = typeof result.text === 'string' ? result.text : '';
+    clipboardText.value = clipboardSavedText;
+    clipboardDirty = false;
+    showClipboardUpdated(result.updated_at);
+    clipboardStatus.textContent = 'Clipboard cleared.';
+  } catch (error) {
+    clipboardStatus.textContent = error.message;
+  } finally {
+    clipboardBusy = false;
+    updateClipboardControls();
+  }
+}
+
+clipboardText.addEventListener('input', () => {
+  clipboardDirty = clipboardText.value !== clipboardSavedText;
+  updateClipboardControls();
+});
+clipboardText.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    saveClipboard();
+  }
+});
+clipboardSave.addEventListener('click', saveClipboard);
+clipboardRefresh.addEventListener('click', () => loadClipboard(true));
+clipboardClear.addEventListener('click', clearClipboard);
+clipboardCopy.addEventListener('click', async () => {
+  if (!clipboardText.value) return;
+  try {
+    await navigator.clipboard.writeText(clipboardText.value);
+  } catch {
+    clipboardText.focus();
+    clipboardText.select();
+    if (!document.execCommand?.('copy')) {
+      clipboardStatus.textContent = 'Text selected. Copy it manually.';
+      return;
+    }
+    clipboardCopy.focus();
+  }
+  clipboardStatus.textContent = 'Copied to clipboard.';
+});
+updateClipboardControls();
+
 const root = el('mimi-file-root');
 root.prepend(icon('folder'));
 root.append(folderActions(''));
 function loadFiles() {
   loadTree();
   loadBackupInfo();
+  loadClipboard();
 }
 el('mimi-files-tab').addEventListener('click', loadFiles);
 function loadTreeWhenVisible() {

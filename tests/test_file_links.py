@@ -17,7 +17,7 @@ from zipfile import ZipFile
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'backend'))
 import file_links
 import server
-from file_backup import FileBackup
+from file_backup import FileBackup, copy_to_share
 from file_restore import FileRestore, stage_backup
 
 
@@ -208,6 +208,23 @@ class FileLinksTest(unittest.TestCase):
         self.assertEqual((Path(self.directory) / 'check.txt').read_bytes(), b'check')
         self.assertEqual(client.stat.call_count, 2)
         client.stat.assert_called_with(remote_file, follow_symlinks=False, port=1446)
+
+    def test_backup_reports_progress_details_and_byte_counts(self):
+        self.assertEqual(self.upload('first.txt', b'1234', 'docs')[0], 201)
+        self.assertEqual(self.upload('second.txt', b'567890', 'docs')[0], 201)
+        updates = []
+        client = Mock()
+        client.open_file.side_effect = lambda *_args, **_kwargs: io.BytesIO()
+        remote = r'\\127.0.0.1\share\backup'
+        with patch('file_backup.backup_share', return_value=nullcontext((client, remote, {}))):
+            count, total_bytes = copy_to_share(server.file_links, Path('unused'), on_progress=updates.append)
+        self.assertEqual((count, total_bytes), (2, 10))
+        self.assertEqual(updates[0]['phase'], 'connecting')
+        self.assertEqual((updates[0]['total_files'], updates[0]['total_bytes']), (2, 10))
+        self.assertTrue(any(item['current'] == 'docs/first.txt' and item['bytes'] == 4 for item in updates))
+        self.assertEqual(updates[-1]['count'], 2)
+        self.assertEqual(updates[-1]['bytes'], 10)
+        self.assertEqual(updates[-1]['current'], 'docs/second.txt')
 
     def test_delete_file_preflights_and_rejects_the_root(self):
         endpoint = '/api/files/delete'

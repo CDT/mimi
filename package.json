@@ -5,6 +5,7 @@
   "scripts": {
     "preview:crypto": "node tools/preview-crypto.mjs",
     "test:crypto": "node tests/test-crypto.mjs && node tests/test-mimi-crypto.mjs",
+    "test:files": "node tests/test-files-clipboard.mjs",
     "test:news": "node tests/test-news.mjs",
     "test": "node tests/test-dashboard.mjs",
     "test:backend": "python -B -m unittest discover -s tests -p \"test_*.py\""

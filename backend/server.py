@@ -14,6 +14,7 @@ from crypto_market import MarketMonitor
 from file_links import FileLinks
 from file_backup import FileBackup
 from file_restore import FileRestore
+from file_clipboard import SharedClipboard
 from news_feed import NewsFeed
 from urllib.parse import urlsplit, parse_qs
 
@@ -26,6 +27,7 @@ news_feed = NewsFeed()
 file_links = FileLinks(os.environ.get('MI3_UPLOAD_DIR', '/var/lib/mi3-monitor/uploads'))
 file_backup = FileBackup(file_links, os.environ.get('MI3_BACKUP_CONFIG', '/etc/mi3-monitor/backup.json'))
 file_restore = FileRestore(file_backup)
+file_clipboard = SharedClipboard(file_links.directory.parent / '.clipboard.json')
 
 
 def sample_news():
@@ -148,6 +150,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == '/api/files/backup':
             self.send_json(file_backup.snapshot())
             return
+        if url.path == '/api/files/clipboard':
+            file_clipboard.handle_get(self)
+            return
         if url.path == '/api/files/restore':
             review = file_restore.snapshot(self.headers.get('X-Mimi-Restore-Check', ''))
             self.send_json(review or {'error': 'No matching restore check. Check the backup again.'},
@@ -210,6 +215,8 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(result, 202 if started else 409)
         elif path == '/api/files':
             file_links.upload(self)
+        elif path == '/api/files/clipboard':
+            file_clipboard.handle_post(self)
         elif path == '/api/files/restore/check':
             if self.headers.get('X-Mimi-Restore') != 'CHECK':
                 self.send_json({'error': 'Expected a restore check request.'}, 400)
@@ -238,7 +245,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_DELETE(self):
-        if urlsplit(self.path).path != '/api/files/delete':
+        path = urlsplit(self.path).path
+        if path == '/api/files/clipboard':
+            file_clipboard.handle_delete(self)
+            return
+        if path != '/api/files/delete':
             self.send_error(404)
             return
         with file_backup.lock:

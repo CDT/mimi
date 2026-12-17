@@ -6,8 +6,9 @@
   <title>Mimi · Hub</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%238b72c9'/%3E%3Ctext y='47' x='10' font-size='44'%3E✿%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css?v=3"><link rel="stylesheet" href="/compact.css?v=6"><script src="/app.js?v=10" defer></script>
-  <link rel="stylesheet" href="/crypto/mimi.css?v=10"><script src="/crypto/mimi.js?v=15" type="module"></script>
+  <link rel="stylesheet" href="/crypto/mimi.css?v=11"><script src="/crypto/mimi.js?v=16" type="module"></script>
   <link rel="stylesheet" href="/news.css?v=2"><script src="/news.js?v=3" type="module"></script>
+  <link rel="stylesheet" href="/cards.css"><script src="/cards.js" type="module"></script>
   <link rel="stylesheet" href="/files.css?v=10"><script src="/files.js?v=10" type="module"></script>
   <link rel="stylesheet" href="/abc/abc.css?v=2"><script src="/abc/abc.js?v=2" type="module"></script>
   <script src="/abc/saved.js?v=1" type="module"></script>
@@ -18,7 +19,7 @@
   <main>
     <div class="dashboard">
       <section class="vitals" aria-label="Mimi dashboard panels">
-        <div class="vitals-heading"><h2 id="mimi-panel-heading">A little health check</h2><div class="mimi-view-tabs" aria-label="Dashboard view"><button id="mimi-system-tab" aria-pressed="true">System</button><button id="mimi-crypto-tab" lang="zh-CN" aria-pressed="false">行情</button><button id="mimi-news-tab" lang="ja" aria-pressed="false">ニュース</button><button id="mimi-files-tab" aria-controls="mimi-files" aria-pressed="false">Files</button><button id="mimi-abc-tab" aria-controls="mimi-abc" aria-pressed="false">ABC notation</button></div></div>
+        <div class="vitals-heading"><h2 id="mimi-panel-heading">A little health check</h2><div class="mimi-view-tabs" aria-label="Dashboard view"><button id="mimi-system-tab" aria-pressed="true">System</button><button id="mimi-crypto-tab" lang="zh-CN" aria-pressed="false">行情</button><button id="mimi-news-tab" lang="ja" aria-pressed="false">ニュース</button><button id="mimi-files-tab" aria-controls="mimi-files" aria-pressed="false">Files</button><button id="mimi-cards-tab" aria-controls="mimi-cards" aria-pressed="false">Cards</button><button id="mimi-abc-tab" aria-controls="mimi-abc" aria-pressed="false">ABC notation</button></div></div>
         <section id="mimi-crypto" class="mimi-crypto" lang="zh-CN" aria-label="市场行情" hidden>
           <div id="mimi-market-cards" class="mimi-market-cards"></div>
           <div class="mimi-crypto-foot"><span id="mimi-crypto-status" role="status">正在同步行情</span><span>Binance · 新浪财经 · 行情可能延迟</span></div>
@@ -117,6 +118,26 @@
               </div>
             </form>
           </dialog>
+        </section>
+        <section id="mimi-cards" aria-labelledby="mimi-panel-heading" hidden>
+          <div class="deck-actions">
+            <input id="deck-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.avif,.gif" hidden>
+            <button id="deck-add">Add images</button>
+            <button id="deck-start" disabled>Shuffle &amp; study</button>
+            <button id="deck-export" disabled>Export shuffled PDF</button>
+          </div>
+          <p id="deck-info">Originals in <a href="#files">Files &rarr; Memory cards</a></p>
+          <p id="deck-status" role="status"></p>
+          <div id="deck-grid"></div>
+          <div id="deck-view" role="dialog" aria-modal="true" aria-label="Study cards" hidden>
+            <img id="deck-image" draggable="false" alt="">
+            <div class="deck-actions">
+              <button id="deck-prev" aria-label="Previous card">&larr;</button>
+              <span id="deck-position" aria-live="polite"></span>
+              <button id="deck-next" aria-label="Next card">&rarr;</button>
+              <button id="deck-close">Close</button>
+            </div>
+          </div>
         </section>
         <section id="mimi-abc" class="mimi-abc" aria-labelledby="mimi-panel-heading" hidden>
           <div class="mimi-abc-editor">

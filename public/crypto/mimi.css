@@ -21,10 +21,10 @@
 .vitals-heading { gap: 8px; flex-wrap: wrap; }
 .vitals>[hidden] { display: none !important; }
 .vitals.crypto-open { grid-template-rows: auto minmax(0, 1fr); }
-.vitals:is(.markets-open, .files-open, .abc-open) { grid-template-rows: auto auto; min-width: 0; }
-.shell:has(.markets-open, .files-open, .abc-open) { height: auto; min-height: 100svh; }
-main:has(.markets-open, .files-open, .abc-open) { grid-template-rows: 1fr auto; }
-.dashboard:has(.markets-open, .files-open, .abc-open) { grid-template-rows: auto; align-items: start; }
+.vitals:is(.markets-open, .files-open, .cards-open, .abc-open) { grid-template-rows: auto auto; min-width: 0; }
+.shell:has(.markets-open, .files-open, .cards-open, .abc-open) { height: auto; min-height: 100svh; }
+main:has(.markets-open, .files-open, .cards-open, .abc-open) { grid-template-rows: 1fr auto; }
+.dashboard:has(.markets-open, .files-open, .cards-open, .abc-open) { grid-template-rows: auto; align-items: start; }
 
 .mimi-market-cards {
   display: grid;

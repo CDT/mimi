@@ -1,0 +1,23 @@
+#mimi-cards { min-width: 0; color: #68587e; }
+.deck-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.deck-actions button {
+  background: #eee7fa; color: #604986; font: inherit; font-weight: 600;
+  border: none; border-radius: 18px; padding: 10px 15px; cursor: pointer;
+}
+.deck-actions button:disabled { opacity: .5; cursor: default; }
+#deck-add { background: #72549a; color: white; }
+#deck-info, #deck-status { font-size: 14px; overflow-wrap: anywhere; }
+#deck-info a { color: inherit; }
+#deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr)); gap: 14px; }
+#deck-grid button { display: block; width: 100%; border: none; background: transparent; padding: 0; cursor: zoom-in; }
+#deck-grid .deck-remove { cursor: pointer; color: #993c55; padding: 10px; border-radius: 10px; font-weight: 600; }
+#deck-grid .deck-remove:is(:hover, :focus-visible) { background: #f8e2eb; }
+#deck-grid img { display: block; width: 100%; aspect-ratio: 916 / 1717; object-fit: contain; border-radius: 10px; }
+body:has(#deck-view:not([hidden])) { overflow: hidden; }
+#deck-view:not([hidden]) {
+  position: fixed; inset: 0; z-index: 1000; background: #16141b; color: white;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; touch-action: pan-y pinch-zoom;
+}
+#deck-image { width: 100%; height: 100%; object-fit: contain; user-select: none; }
+#deck-view .deck-actions { justify-content: center; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
+#deck-position { font-variant-numeric: tabular-nums; }

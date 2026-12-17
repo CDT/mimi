@@ -2,9 +2,10 @@ import {ASSETS, PERIODS, price, percent} from './market.js?v=7';
 
 const el = id => document.getElementById(id);
 const panel = el('mimi-crypto'), vitals = panel.parentElement, newsPanel = el('mimi-news'), filesPanel = el('mimi-files');
+const deckPanel = el('mimi-cards');
 const abcPanel = el('mimi-abc');
 const systemPanels = [...vitals.children].filter(node =>
-  node !== panel && node !== newsPanel && node !== filesPanel && node !== abcPanel && !node.classList.contains('vitals-heading'));
+  node !== panel && node !== newsPanel && node !== filesPanel && node !== deckPanel && node !== abcPanel && !node.classList.contains('vitals-heading'));
 const cards = el('mimi-market-cards');
 const status = el('mimi-crypto-status');
 const quotes = new Map();
@@ -18,7 +19,11 @@ function view(name) {
   const news = name === 'news';
   const files = name === 'files';
   const abc = name === 'abc';
-  const system = !markets && !news && !files && !abc;
+  const deck = name === 'cards';
+  deckPanel.hidden = !deck;
+  vitals.classList.toggle('cards-open', deck);
+  el('mimi-cards-tab').setAttribute('aria-pressed', String(deck));
+  const system = !deck && !markets && !news && !files && !abc;
   active = markets;
   panel.hidden = !markets;
   newsPanel.hidden = !news;
@@ -36,7 +41,7 @@ function view(name) {
   el('mimi-abc-tab').setAttribute('aria-pressed', String(abc));
   el('mimi-panel-heading').lang = news ? 'ja' : markets ? 'zh-CN' : 'en';
   el('mimi-panel-heading').textContent = markets ? '市场行情'
-    : news ? '最新ニュース' : files ? 'File links' : abc ? 'ABC notation transcription' : 'A little health check';
+    : news ? '最新ニュース' : files ? 'File links' : deck ? 'Memory cards' : abc ? 'ABC notation transcription' : 'A little health check';
   refreshVisible();
 }
 
@@ -97,6 +102,7 @@ el('mimi-system-tab').addEventListener('click', () => navigate('system'));
 el('mimi-crypto-tab').addEventListener('click', () => navigate('markets'));
 el('mimi-news-tab').addEventListener('click', () => navigate('news'));
 el('mimi-files-tab').addEventListener('click', () => navigate('files'));
+el('mimi-cards-tab').addEventListener('click', () => navigate('cards'));
 el('mimi-abc-tab').addEventListener('click', () => navigate('abc'));
 window.addEventListener('hashchange', () => view(location.hash.slice(1)));
 window.addEventListener('online', refreshVisible);

@@ -59,6 +59,7 @@ await poll();
 assert.match(cards.innerHTML, />1,235</);
 node('mimi-news-tab').handlers.click();
 assert.equal(news.hidden, false);
+assert.equal(node('mimi-panel-heading').textContent, '最新ニュース');
 assert.equal(panel.hidden, true);
 await poll();
 assert.equal(calls, 2);

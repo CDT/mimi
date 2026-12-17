@@ -12,9 +12,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 FEEDS = (
-    ('NPR', 'general', 'https://feeds.npr.org/1001/rss.xml'),
-    ('Hacker News', 'technology', 'https://hnrss.org/frontpage'),
-    ('Cointelegraph', 'crypto', 'https://cointelegraph.com/rss'),
+    ('Yahoo!ニュース', 'general', 'https://news.yahoo.co.jp/rss/topics/top-picks.xml'),
+    ('Yahoo!ニュース IT', 'technology', 'https://news.yahoo.co.jp/rss/topics/it.xml'),
+    ('CoinPost', 'crypto', 'https://coinpost.jp/?feed=rss2'),
 )
 
 

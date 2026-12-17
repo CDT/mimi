@@ -268,8 +268,8 @@ class MonitorServer(ThreadingHTTPServer):
 
 if __name__ == '__main__':
     market_preview = sys.argv[1:] == ['--market-preview']
+    threading.Thread(target=sample_news, daemon=True).start()
     if not market_preview:
-        threading.Thread(target=sample_news, daemon=True).start()
         threading.Thread(target=sample_postgres, daemon=True).start()
         threading.Thread(target=sample, daemon=True).start()
     threading.Thread(target=sample_crypto, daemon=True).start()

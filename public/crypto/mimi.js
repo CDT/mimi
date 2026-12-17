@@ -34,8 +34,9 @@ function view(name) {
   el('mimi-news-tab').setAttribute('aria-pressed', String(news));
   el('mimi-files-tab').setAttribute('aria-pressed', String(files));
   el('mimi-abc-tab').setAttribute('aria-pressed', String(abc));
+  el('mimi-panel-heading').lang = news ? 'ja' : markets ? 'zh-CN' : 'en';
   el('mimi-panel-heading').textContent = markets ? '市场行情'
-    : news ? 'A little news break' : files ? 'File links' : abc ? 'ABC notation transcription' : 'A little health check';
+    : news ? '最新ニュース' : files ? 'File links' : abc ? 'ABC notation transcription' : 'A little health check';
   refreshVisible();
 }
 

@@ -1,5 +1,6 @@
 ﻿.mimi-view-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 3px;
   border: 1px solid #e2dbea;
@@ -10,8 +11,10 @@
   border: 0;
   border-radius: 16px;
   background: transparent;
-  padding: 4px 13px;
-  font-size: 10px;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
   color: #786a87;
 }
 .mimi-view-tabs button[aria-pressed=true] { background: #e9e1f5; color: #6d5194; }
@@ -20,7 +23,7 @@
 .vitals.crypto-open { grid-template-rows: auto minmax(0, 1fr); }
 .vitals:is(.markets-open, .files-open, .abc-open) { grid-template-rows: auto auto; min-width: 0; }
 .shell:has(.markets-open, .files-open, .abc-open) { height: auto; min-height: 100svh; }
-main:has(.markets-open, .files-open, .abc-open) { grid-template-rows: auto 1fr auto; }
+main:has(.markets-open, .files-open, .abc-open) { grid-template-rows: 1fr auto; }
 .dashboard:has(.markets-open, .files-open, .abc-open) { grid-template-rows: auto; align-items: start; }
 
 .mimi-market-cards {
@@ -72,7 +75,7 @@ main:has(.markets-open, .files-open, .abc-open) { grid-template-rows: auto 1fr a
 }
 
 @media (max-width: 860px) {
-  .mimi-view-tabs button { padding-inline: 11px; }
+  .mimi-view-tabs button { padding-inline: 10px; }
 }
 @media (max-width: 480px) {
   .mimi-market-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr)); gap: 7px; }

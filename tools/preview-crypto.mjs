@@ -63,9 +63,10 @@ http.createServer(async (req, res) => {
     return;
   }
   const isMarket = pathname === '/api/crypto' || pathname === '/api/crypto/history';
-  if (isMarket || pathname === '/api/metrics' || pathname === '/api/news') {
+  const useBackend = isMarket || pathname === '/api/news';
+  if (useBackend || pathname === '/api/metrics') {
     try {
-      const upstream = await fetch(new URL(pathname + url.search, isMarket ? marketOrigin : settings.dashboard),
+      const upstream = await fetch(new URL(pathname + url.search, useBackend ? marketOrigin : settings.dashboard),
         {signal: AbortSignal.timeout(14000)});
       res.writeHead(upstream.status, {'Content-Type':'application/json', 'Cache-Control':'no-store'});
       res.end(Buffer.from(await upstream.arrayBuffer()));

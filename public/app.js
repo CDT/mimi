@@ -66,9 +66,4 @@ async function poll() {
     if (lastSuccess) $('updated').textContent = `Last reading ${new Date(lastSuccess).toLocaleTimeString()}`;
   } finally { setTimeout(poll, 2000); }
 }
-function clock() {
-  const now = new Date();
-  $('clock').textContent = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', hour12:false});
-  $('date').textContent = now.toLocaleDateString('en', {weekday:'short', month:'short', day:'numeric'}).toUpperCase();
-}
-clock(); setInterval(clock, 1000); poll();
+poll();

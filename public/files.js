@@ -246,6 +246,7 @@ picker.addEventListener('change', async () => {
           headers: {
             'Content-Type': 'application/octet-stream',
             'X-File-Name': encodeURIComponent(file.name),
+            'X-File-Conflict': 'reject',
             'X-Folder-Path': path.slice(prefix.length),
           },
           body: file,

@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="/style.css?v=3"><link rel="stylesheet" href="/compact.css?v=6"><script src="/app.js?v=10" defer></script>
   <link rel="stylesheet" href="/crypto/mimi.css?v=11"><script src="/crypto/mimi.js?v=16" type="module"></script>
   <link rel="stylesheet" href="/news.css?v=2"><script src="/news.js?v=3" type="module"></script>
-  <link rel="stylesheet" href="/cards.css"><script src="/cards.js" type="module"></script>
-  <link rel="stylesheet" href="/files.css?v=10"><script src="/files.js?v=10" type="module"></script>
+  <link rel="stylesheet" href="/cards.css?v=2"><script src="/cards.js?v=3" type="module"></script>
+  <link rel="stylesheet" href="/files.css?v=10"><script src="/files.js?v=11" type="module"></script>
   <link rel="stylesheet" href="/abc/abc.css?v=2"><script src="/abc/abc.js?v=2" type="module"></script>
   <script src="/abc/saved.js?v=1" type="module"></script>
 </head>
@@ -130,7 +130,9 @@
           <p id="deck-status" role="status"></p>
           <div id="deck-grid"></div>
           <div id="deck-view" role="dialog" aria-modal="true" aria-label="Study cards" hidden>
-            <img id="deck-image" draggable="false" alt="">
+            <div id="deck-stage">
+              <span id="deck-message" role="status"></span>
+            </div>
             <div class="deck-actions">
               <button id="deck-prev" aria-label="Previous card">&larr;</button>
               <span id="deck-position" aria-live="polite"></span>

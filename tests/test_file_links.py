@@ -102,6 +102,34 @@ class FileLinksTest(unittest.TestCase):
         self.assertEqual(self.upload('2026', b'x', 'reports')[0], 409)
         self.assertEqual(self.upload('test.txt', b'x', 'reports/2026/summary.pdf/folder')[0], 409)
 
+    def test_legacy_cards_upload_without_conflict_header(self):
+        folder = 'Memory cards'
+        self.assertEqual(self.upload('01.PNG', b'original', folder)[0], 201)
+        status, _, data = self.upload('01.PNG', b'new', folder)
+        self.assertEqual(status, 201)
+        self.assertEqual(json.loads(data)['name'], '01 (1).PNG')
+        self.assertEqual(self.upload('01.pdf', b'original', folder)[0], 201)
+        self.assertEqual(self.upload('01.pdf', b'new', folder)[0], 409)
+        headers = {'Content-Type': 'application/octet-stream', 'X-File-Name': '01.PNG',
+                   'X-Folder-Path': quote(folder), 'X-File-Conflict': 'reject'}
+        self.assertEqual(self.request('POST', '/api/files', b'new', headers)[0], 409)
+
+    def test_numbered_card_uploads_keep_originals_and_skip_taken_names(self):
+        folder = 'Memory cards'
+        self.assertEqual(self.upload('01.png', b'original', folder)[0], 201)
+        self.assertEqual(self.upload('01 (1).png', b'existing', folder)[0], 201)
+        headers = {'Content-Type': 'application/octet-stream', 'X-File-Name': '01.png',
+                   'X-Folder-Path': quote(folder), 'X-File-Conflict': 'rename'}
+        for index in (2, 3):
+            body = str(index).encode()
+            status, _, data = self.request('POST', '/api/files', body, headers)
+            self.assertEqual(status, 201)
+            link = json.loads(data)
+            self.assertEqual(link['name'], f'01 ({index}).png')
+            self.assertEqual(self.request('GET', link['path'])[2], body)
+        self.assertEqual(self.request('GET', '/files/Memory%20cards/01.png')[2], b'original')
+        self.assertEqual(self.request('GET', '/files/Memory%20cards/01%20%281%29.png')[2], b'existing')
+
     def test_creates_empty_nested_folders(self):
         endpoint = '/api/files'
         self.assertEqual(self.request('PUT', endpoint, b'')[0], 400)

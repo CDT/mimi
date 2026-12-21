@@ -18,6 +18,7 @@ MAX_STORAGE_BYTES = 512 * 1024 * 1024
 MAX_FILES = 1000
 MAX_FOLDERS = 1000
 MAX_FOLDER_DEPTH = 12
+MAX_NAME_BYTES = 180
 LARGE_DELETE_COUNT = 10
 CHUNK_SIZE = 64 * 1024
 INLINE_TYPES = {
@@ -33,13 +34,27 @@ INLINE_TYPES = {
 def decode_name(encoded):
     name = unquote(encoded, errors='strict')
     if (not name or name in ('.', '..') or name.endswith((' ', '.'))
-            or len(name.encode('utf-8')) > 180
+            or len(name.encode('utf-8')) > MAX_NAME_BYTES
             or name.lower().startswith('.upload-')
             or re.fullmatch(r'(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³])', name.split('.')[0],
                             re.IGNORECASE)
             or re.search(r'[<>:"/\\|?*\x00-\x1f\x7f]', name)):
         raise ValueError('Invalid filename')
     return name
+
+
+def next_upload_path(target):
+    stem, extension = os.path.splitext(target.name)
+    for index in range(1, MAX_FILES + MAX_FOLDERS + 2):
+        suffix = f' ({index}){extension}'
+        limit = MAX_NAME_BYTES - len(suffix.encode('utf-8'))
+        if limit < 1:
+            break
+        name = stem.encode('utf-8')[:limit].decode('utf-8', 'ignore') + suffix
+        candidate = target.with_name(name)
+        if not os.path.lexists(candidate):
+            return candidate
+    raise FileExistsError
 
 
 def folder_parts(encoded):
@@ -337,7 +352,15 @@ class FileLinks:
         try:
             self.directory.mkdir(parents=True, mode=0o700, exist_ok=True)
             if target.exists():
-                raise FileExistsError
+                # Cards tabs opened before the update send no conflict header.
+                is_card = (parts == ['Memory cards']
+                           and INLINE_TYPES.get(target.suffix.lower(), '').startswith('image/'))
+                default = 'rename' if is_card else 'reject'
+                if handler.headers.get('X-File-Conflict', default) != 'rename':
+                    raise FileExistsError
+                # Choose under the upload lock. os.link still prevents overwrites.
+                target = next_upload_path(target)
+                name = target.name
             folders, files, total = self.usage()
             if files >= MAX_FILES or total + size > MAX_STORAGE_BYTES:
                 handler.send_json({'error': 'File storage is full.'}, 507)

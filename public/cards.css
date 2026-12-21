@@ -18,6 +18,9 @@ body:has(#deck-view:not([hidden])) { overflow: hidden; }
   position: fixed; inset: 0; z-index: 1000; background: #16141b; color: white;
   display: grid; grid-template-rows: minmax(0, 1fr) auto; touch-action: pan-y pinch-zoom;
 }
-#deck-image { width: 100%; height: 100%; object-fit: contain; user-select: none; }
+#deck-grid button:first-child { aspect-ratio: 916 / 1717; }
+#deck-stage { position: relative; min-width: 0; display: grid; place-items: center; user-select: none; }
+#deck-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#deck-stage:has(#deck-message:not(:empty)) img { visibility: hidden; }
 #deck-view .deck-actions { justify-content: center; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
-#deck-position { font-variant-numeric: tabular-nums; }
+#deck-position { font-variant-numeric: tabular-nums; text-align: center; min-width: 8ch; }

@@ -3,7 +3,8 @@ import {shuffle, cardPdf} from './card-pdf.js';
 const el = name => document.getElementById('deck-' + name);
 const panel = document.getElementById('mimi-cards');
 const grid = el('grid'), input = el('input'), status = el('status');
-const view = el('view'), image = el('image');
+const view = el('view'), stage = el('stage'), message = el('message');
+let displayed, enteredFullscreen = false;
 const folder = 'Memory cards';
 const supported = /\.(jpe?g|png|webp|avif|gif)$/i;
 let library = [], order = [], position = 0, trigger, busy = false;
@@ -34,9 +35,14 @@ async function refresh(message = '') {
     const button = document.createElement('button');
     const thumbnail = new Image();
     thumbnail.loading = 'lazy';
+    thumbnail.decoding = 'async';
+    thumbnail.draggable = false;
+    thumbnail.fetchPriority = 'low';
     thumbnail.alt = card.name;
     thumbnail.src = card.path;
     button.append(thumbnail);
+    card.image = thumbnail;
+    card.button = button;
     button.onclick = () => study(card);
     const remove = document.createElement('button');
     remove.className = 'deck-remove';
@@ -82,6 +88,7 @@ input.onchange = () => run(async () => {
   const files = [...input.files];
   input.value = '';
   const errors = [];
+  let renamed = 0;
   for (const [i, file] of files.entries()) {
     status.textContent = `Uploading ${i + 1} of ${files.length}...`;
     const url = URL.createObjectURL(file);
@@ -91,27 +98,54 @@ input.onchange = () => run(async () => {
       const response = await fetch('/api/files', {
         method: 'POST',
         headers: {'Content-Type': 'application/octet-stream', 'X-Folder-Path': encodeURIComponent(folder),
-          'X-File-Name': encodeURIComponent(file.name)},
+          'X-File-Name': encodeURIComponent(file.name), 'X-File-Conflict': 'rename'},
         body: file, signal: AbortSignal.timeout(120000),
       });
-      if (!response.ok) throw new Error((await response.json()).error || 'Upload failed.');
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.name) {
+        throw new Error(result?.error || `Upload failed (HTTP ${response.status}). Check the card list before retrying.`);
+      }
+      if (result.name !== file.name) renamed++;
     } catch (error) {
       errors.push(file.name + ': ' + error.message);
     } finally {
       URL.revokeObjectURL(url);
     }
   }
-  await refresh(errors.length ? errors.join(' ') + ' ' : '');
+  const notice = renamed ? `Renamed ${renamed} to keep existing cards. ` : '';
+  await refresh(notice + (errors.length ? errors.join(' ') + ' ' : ''));
 });
 
+function restoreImage() {
+  if (!displayed) return;
+  displayed.image.onload = displayed.image.onerror = null;
+  displayed.button.append(displayed.image);
+  displayed = null;
+}
+
 function show() {
-  image.alt = order[position].name;
-  image.src = order[position].path;
+  // The grid already uses original files. Reuse the same request and decoded pixels.
+  restoreImage();
+  displayed = order[position];
+  const {image, path} = displayed;
+  image.fetchPriority = 'high';
+  image.loading = 'eager';
+  if (image.complete && !image.naturalWidth) image.src = path;
+  message.textContent = image.complete && image.naturalWidth ? '' : 'Loading card…';
+  image.onload = () => { message.textContent = ''; };
+  image.onerror = () => { message.textContent = 'Could not load card.'; };
+  stage.append(image);
   el('position').textContent = `${position + 1} / ${order.length}`;
   el('prev').disabled = position === 0;
+  for (const next of order.slice(position + 1, position + 3)) {
+    next.image.fetchPriority = 'auto';
+    next.image.loading = 'eager';
+    next.image.decode().catch(() => {});
+  }
 }
 
 function study(first) {
+  if (!view.hidden || !library.length) return;
   trigger = document.activeElement;
   order = first ? [first, ...shuffle(library.filter(card => card !== first))] : shuffle(library);
   position = 0;
@@ -125,8 +159,10 @@ function study(first) {
 function close() {
   if (view.hidden) return;
   view.hidden = true;
-  if (document.fullscreenElement === view) document.exitFullscreen();
-  image.removeAttribute('src');
+  enteredFullscreen = false;
+  if (document.fullscreenElement === view) document.exitFullscreen().catch(() => {});
+  restoreImage();
+  start = null;
   trigger?.focus();
 }
 
@@ -145,8 +181,12 @@ el('start').onclick = () => study();
 el('prev').onclick = () => move(-1);
 el('next').onclick = () => move(1);
 el('close').onclick = close;
-document.addEventListener('fullscreenchange', () => {
-  if (!document.fullscreenElement) close();
+view.addEventListener('fullscreenchange', () => {
+  // A delayed exit from the last session can arrive while a new request is pending.
+  if (document.fullscreenElement === view) {
+    if (view.hidden) document.exitFullscreen().catch(() => {});
+    else enteredFullscreen = true;
+  } else if (enteredFullscreen) close();
 });
 view.onkeydown = event => {
   if (event.key === 'Escape') close();
@@ -154,11 +194,11 @@ view.onkeydown = event => {
   if (event.key === 'ArrowLeft') move(-1);
 };
 let start;
-image.onpointerdown = event => {
+stage.onpointerdown = event => {
   start = event;
-  image.setPointerCapture(event.pointerId);
+  stage.setPointerCapture(event.pointerId);
 };
-image.onpointerup = event => {
+stage.onpointerup = event => {
   if (start?.pointerId !== event.pointerId) return;
   const dx = event.clientX - start.clientX;
   if (Math.abs(dx) > Math.max(40, Math.abs(event.clientY - start.clientY))) move(dx < 0 ? 1 : -1);

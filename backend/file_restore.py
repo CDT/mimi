@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 from file_backup import BackupError, backup_share, timestamp
 from file_links import (
-    MAX_FILE_BYTES, MAX_FILES, MAX_FOLDERS, MAX_STORAGE_BYTES, decode_name, folder_parts,
+    MAX_FILE_BYTES, MAX_FILES, MAX_FOLDERS, decode_name, folder_parts,
 )
 
 REVIEW_SECONDS = 600
@@ -55,8 +55,8 @@ def stage_backup(config, stage):
                 elif stat.S_ISREG(info.st_mode):
                     count += 1
                     size += info.st_size
-                    if count > MAX_FILES or size > MAX_STORAGE_BYTES or info.st_size > MAX_FILE_BYTES:
-                        raise BackupError('The backup exceeds the server’s file or storage limits.')
+                    if count > MAX_FILES or info.st_size > MAX_FILE_BYTES:
+                        raise BackupError('The backup exceeds the server’s file count or per-file size limit.')
                     remaining = info.st_size
                     with client.open_file(entry.path, 'rb', share_access='r', **options) as source:
                         with target.open('xb') as output:

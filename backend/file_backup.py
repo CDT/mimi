@@ -136,9 +136,13 @@ class FileBackup:
         self.status = {'state': 'idle'}
         self.record = files.directory.parent / '.backup-status.json'
         try:
-            self.last_backup = json.loads(self.record.read_text(encoding='utf-8'))
+            saved = json.loads(self.record.read_text(encoding='utf-8'))
         except (OSError, ValueError):
-            self.last_backup = None
+            saved = None
+        # Scheduled backups store the summary alongside history and next_run.
+        self.schedule_record = saved if isinstance(saved, dict) and 'last_backup' in saved else None
+        last = self.schedule_record['last_backup'] if self.schedule_record else saved
+        self.last_backup = last if isinstance(last, dict) else None
         self.restore = None
 
     def snapshot(self):
@@ -193,7 +197,10 @@ class FileBackup:
             with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=self.record.parent,
                                              prefix='.backup-status-', delete=False) as output:
                 temporary = Path(output.name)
-                json.dump(self.last_backup, output)
+                record = self.last_backup
+                if self.schedule_record:
+                    record = {**self.schedule_record, 'last_backup': self.last_backup}
+                json.dump(record, output)
             os.replace(temporary, self.record)
         except OSError as error:
             print('Could not save backup status:', type(error).__name__, flush=True)

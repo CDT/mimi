@@ -237,6 +237,25 @@ class FileLinksTest(unittest.TestCase):
         self.assertEqual(client.stat.call_count, 2)
         client.stat.assert_called_with(remote_file, follow_symlinks=False, port=1446)
 
+    def test_backup_status_round_trips_flat_and_scheduled_records(self):
+        files = file_links.FileLinks(Path(self.directory) / 'uploads')
+        config = Path(self.directory) / 'unused.json'
+        record = Path(self.directory) / '.backup-status.json'
+        summary = {'finished_at': '2026-12-23T16:02:54+00:00', 'count': 377}
+        scheduled = {'last_backup': summary, 'history': [summary], 'next_run': '2026-12-24T16:00:00Z'}
+        for saved in (summary, scheduled):
+            with self.subTest(saved=saved):
+                record.write_text(json.dumps(saved), encoding='utf-8')
+                manager = FileBackup(files, config)
+                self.assertEqual(manager.snapshot()['last_backup'], summary)
+                with patch('file_backup.copy_to_share', return_value=(1, 20)):
+                    manager.run()
+                updated = manager.snapshot()['last_backup']
+                self.assertEqual(updated['count'], 1)
+                expected = {**scheduled, 'last_backup': updated} if saved is scheduled else updated
+                self.assertEqual(json.loads(record.read_text(encoding='utf-8')), expected)
+                self.assertEqual(FileBackup(files, config).snapshot()['last_backup'], updated)
+
     def test_backup_reports_progress_details_and_byte_counts(self):
         self.assertEqual(self.upload('first.txt', b'1234', 'docs')[0], 201)
         self.assertEqual(self.upload('second.txt', b'567890', 'docs')[0], 201)
@@ -296,13 +315,27 @@ class FileLinksTest(unittest.TestCase):
         context.start()
         self.addCleanup(context.stop)
 
+    def test_upload_past_former_total_quota(self):
+        # Simulate six 90 MiB files without allocating their contents.
+        existing = {Path(self.directory) / f'{i}.bin' for i in range(6)}
+        for path in existing:
+            path.touch()
+        original_stat = Path.stat
+
+        def simulated_stat(path, *args, **kwargs):
+            if path in existing:
+                return SimpleNamespace(st_mode=stat.S_IFREG, st_size=90 * 1024 * 1024)
+            return original_stat(path, *args, **kwargs)
+
+        with patch.object(Path, 'stat', simulated_stat):
+            self.assertEqual(self.upload('next.txt', b'abc')[0], 201)
+        self.assertEqual(self.request('GET', '/files/next.txt')[2], b'abc')
+
     def test_upload_requires_custom_header_and_enforces_storage_limits(self):
         self.assertEqual(self.request('POST', '/api/files', b'x')[0], 400)
         with patch.object(file_links, 'MAX_FILE_BYTES', 2):
             self.assertEqual(self.upload('big.txt', b'abc')[0], 413)
-        with patch.object(file_links, 'MAX_STORAGE_BYTES', 2):
-            self.assertEqual(self.upload('first.txt', b'ab', 'nested')[0], 201)
-            self.assertEqual(self.upload('second.txt', b'x')[0], 507)
+        self.assertEqual(self.upload('first.txt', b'ab', 'nested')[0], 201)
         with patch.object(file_links, 'MAX_FILES', 1):
             self.assertEqual(self.upload('empty.txt', b'')[0], 507)
         with patch.object(file_links, 'MAX_FOLDERS', 1):

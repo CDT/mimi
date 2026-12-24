@@ -34,7 +34,8 @@ class Element extends EventTarget {
       this.children.push(node);
     }
   }
-  replaceChildren(...nodes) { this.children = nodes; }
+  replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+  remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
   focus() { document.activeElement = this; }
   setAttribute() {}
 }
@@ -119,3 +120,59 @@ globalThis.fetch = async (url, options) => options.method === 'POST'
 deck('input').files = [new File(['a'], '15.png')];
 await deck('input').onchange();
 assert.match(deck('status').textContent, /15.png: Upload failed \(HTTP 502\)/);
+
+let confirmed = false, failed = false;
+const deleted = [];
+deck('confirm').showModal = function () {
+  assert.ok(deck('warning').textContent.includes(current().alt));
+  this.open = true;
+  queueMicrotask(() => {
+    this.open = false;
+    if (confirmed) this.returnValue = 'remove';
+    this.onclose();
+  });
+};
+globalThis.fetch = async (url, {method, headers}) => {
+  assert.equal(url, '/api/files/delete');
+  const path = headers['X-Mimi-Delete-Path'];
+  assert.equal(path, current().src);
+  if (!method) return Response.json({kind: 'file', name: current().alt, token: 'review'});
+  assert.equal(method, 'DELETE');
+  assert.equal(headers['X-Mimi-Delete-Token'], 'review');
+  assert.equal(headers['X-Mimi-Delete-Confirm'], 'confirm');
+  if (failed) return Response.json({error: 'Remove failed'}, {status: 409});
+  deleted.push(path);
+  return new Response();
+};
+deck('start').onclick();
+fullscreen(view);
+const first = current();
+deck('next').onclick();
+const second = current();
+deck('next').onclick();
+const third = current();
+deck('prev').onclick();
+await deck('remove').onclick();
+assert.equal(current(), second);
+assert.deepEqual(deleted, []);
+confirmed = failed = true;
+await deck('remove').onclick();
+assert.equal(deck('error').textContent, 'Remove failed');
+assert.equal(current(), second);
+failed = false;
+const pending = deck('remove').onclick();
+view.onkeydown({key: 'ArrowRight'});
+assert.equal(current(), second);
+await pending;
+assert.equal(current(), third);
+assert.equal(deck('position').textContent, '2 / 2');
+assert.equal(deck('grid').children.length, 2);
+await deck('remove').onclick();
+assert.equal(current(), first);
+assert.equal(deck('position').textContent, '1 / 1');
+await deck('remove').onclick();
+assert.deepEqual(deleted, [second.src, third.src, first.src]);
+assert.equal(view.hidden, true);
+assert.equal(deck('grid').children.length, 0);
+assert.equal(deck('start').disabled, true);
+console.log('PASS: study removal, cancellation, failed deletion and empty deck');

@@ -14,7 +14,6 @@ from urllib.parse import quote, unquote
 from zipfile import ZIP_DEFLATED, ZipFile
 
 MAX_FILE_BYTES = 100 * 1024 * 1024
-MAX_STORAGE_BYTES = 512 * 1024 * 1024
 MAX_FILES = 1000
 MAX_FOLDERS = 1000
 MAX_FOLDER_DEPTH = 12
@@ -104,16 +103,15 @@ class FileLinks:
         folder, _, encoded = relative.rpartition('/')
         return self.destination([*folder_parts(folder), decode_name(encoded)])
 
-    def usage(self):
-        folders = files = total = 0
+    def entry_counts(self):
+        folders = files = 0
         for current, dirs, names in os.walk(self.directory):
             folders += len(dirs)
             for name in names:
                 path = Path(current) / name
                 if not path.is_symlink() and path.is_file():
                     files += 1
-                    total += path.stat().st_size
-        return folders, files, total
+        return folders, files
 
     def tree(self, handler):
         try:
@@ -307,7 +305,7 @@ class FileLinks:
         try:
             if target.exists():
                 raise FileExistsError
-            folders, _, _ = self.usage()
+            folders, _ = self.entry_counts()
             self.ensure_folder(target, folders)
         except (FileExistsError, NotADirectoryError):
             handler.send_json({'error': 'A file or folder already uses that path.'}, 409)
@@ -361,9 +359,9 @@ class FileLinks:
                 # Choose under the upload lock. os.link still prevents overwrites.
                 target = next_upload_path(target)
                 name = target.name
-            folders, files, total = self.usage()
-            if files >= MAX_FILES or total + size > MAX_STORAGE_BYTES:
-                handler.send_json({'error': 'File storage is full.'}, 507)
+            folders, files = self.entry_counts()
+            if files >= MAX_FILES:
+                handler.send_json({'error': 'The server has reached its file count limit.'}, 507)
                 return
             handler.connection.settimeout(30)
             with tempfile.NamedTemporaryFile(dir=self.directory, prefix='.upload-', delete=False) as output:

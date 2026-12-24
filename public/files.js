@@ -322,10 +322,16 @@ function showBackupProgress(result) {
 
 function showBackupInfo(result) {
   backupDestination.textContent = result.destination || 'Not configured';
-  const last = result.last_backup;
-  backupTime.textContent = last
-    ? new Date(last.finished_at).toLocaleString() + ' · ' + last.count + (last.count === 1 ? ' file' : ' files')
-    : 'No completed backup recorded';
+  const saved = result.last_backup;
+  const last = saved?.last_backup !== undefined ? saved.last_backup : saved;
+  if (last == null) {
+    backupTime.textContent = 'No completed backup recorded';
+    return;
+  }
+  const finished = Date.parse(last.finished_at);
+  backupTime.textContent = Number.isFinite(finished) && Number.isInteger(last.count) && last.count >= 0
+    ? new Date(finished).toLocaleString() + ' · ' + last.count + (last.count === 1 ? ' file' : ' files')
+    : 'Unavailable';
 }
 
 async function pollBackup(initial) {

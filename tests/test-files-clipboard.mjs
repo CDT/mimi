@@ -104,6 +104,18 @@ const context = vm.createContext({
 vm.runInContext(readFileSync('public/files.js', 'utf8'), context);
 await new Promise(resolve => setTimeout(resolve, 20));
 
+const backupTimeEl = getElementById('mimi-backup-time');
+assert.equal(backupTimeEl.textContent, 'No completed backup recorded');
+const summary = {finished_at: '2026-12-23T16:02:54.445725+00:00', count: 377};
+context.showBackupInfo({last_backup: {last_backup: summary, history: []}});
+assert.equal(backupTimeEl.textContent, new Date(summary.finished_at).toLocaleString() + ' · 377 files');
+context.showBackupInfo({last_backup: {last_backup: null}});
+assert.equal(backupTimeEl.textContent, 'No completed backup recorded');
+for (const last_backup of [{finished_at: 'bad', count: 1}, {finished_at: summary.finished_at}]) {
+  context.showBackupInfo({last_backup});
+  assert.equal(backupTimeEl.textContent, 'Unavailable');
+}
+
 const textEl = getElementById('mimi-clipboard-text');
 const saveBtn = getElementById('mimi-clipboard-save');
 const copyBtn = getElementById('mimi-clipboard-copy');
@@ -206,5 +218,6 @@ await new Promise(resolve => setTimeout(resolve, 30));
 assert.equal(seenRunning, true, 'Backup progress panel should appear while running');
 assert.equal(progressBox.hidden, true, 'Backup progress panel should hide after completion');
 assert.equal(backupStatusEl.textContent, 'Backed up 2 files (1.0 MiB).');
+assert.ok(backupTimeEl.textContent.endsWith(' · 2 files'));
 
 console.log('PASS: files shared clipboard and backup progress UI');

@@ -24,3 +24,12 @@ body:has(#deck-view:not([hidden])) { overflow: hidden; }
 #deck-stage:has(#deck-message:not(:empty)) img { visibility: hidden; }
 #deck-view .deck-actions { justify-content: center; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); }
 #deck-position { font-variant-numeric: tabular-nums; text-align: center; min-width: 8ch; }
+#deck-remove, #deck-confirm button[value="remove"] { background: #f8e2eb; color: #993c55; }
+#deck-confirm { max-width: min(90vw, 420px); border: none; border-radius: 16px; color: #47345f; }
+#deck-confirm::backdrop { background: #16141b99; }
+#deck-warning { white-space: pre-line; overflow-wrap: anywhere; }
+#deck-error:not(:empty) { flex-basis: 100%; text-align: center; color: #ffc5d6; overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  #deck-view .deck-actions { gap: 4px; }
+  #deck-view button { padding-inline: 9px; }
+}

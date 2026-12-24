@@ -75,7 +75,7 @@ The Files tab shows the destination and last successful backup. Set an optional 
 
 **Restore from backup** first stages and validates the backup, then shows which files and folders will be added, replaced, removed, or left unchanged. The check expires after ten minutes and must be repeated if uploaded files change. An empty backup cannot be restored. The live tree is replaced only after you type `RESTORE` and confirm. The backup share itself is unchanged by a restore.
 
-Uploads allow 100 MiB per file. The server keeps up to 1,000 files and 512 MiB in `/var/lib/mi3-monitor/uploads` across deploys. Common image, audio, video and PDF formats can open inline. Other formats, including HTML and SVG, download as attachments.
+Uploads allow 100 MiB per file. The server keeps up to 1,000 files with no aggregate byte quota (subject to available disk space) in `/var/lib/mi3-monitor/uploads` across deploys. Common image, audio, video and PDF formats can open inline. Other formats, including HTML and SVG, download as attachments.
 
 The copied link uses the dashboard’s current address. The default address works on the device’s network. Embeds on HTTPS sites need a reachable HTTPS address for the file server. On this LAN dashboard, anyone who can reach the file API can browse, upload, download all files, and start backups. If publishing the file server, restrict access to both `/api/files` and `/api/files/` at the reverse proxy and expose `/files/` for direct links.
 

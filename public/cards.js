@@ -16,7 +16,8 @@ async function run(task) {
   try {
     await task();
   } catch (error) {
-    status.textContent = error.message;
+    const target = view.hidden ? status : el('error');
+    target.textContent = error.message;
   } finally {
     busy = el('add').disabled = false;
     grid.inert = false;
@@ -50,30 +51,62 @@ async function refresh(message = '') {
     remove.setAttribute('aria-label', 'Remove ' + card.name);
     remove.onclick = () => run(() => removeCard(card));
     const tile = document.createElement('div');
+    card.tile = tile;
     tile.append(button, remove);
     return tile;
   }));
+  updateCount(message);
+}
+
+function updateCount(message) {
   const count = library.length;
   status.textContent = message + (count ? count + (count === 1 ? ' card' : ' cards') :
     'Add images to start your first study session.');
 }
 
+const confirmation = el('confirm');
+function confirmRemoval(warning) {
+  el('warning').textContent = warning;
+  confirmation.returnValue = 'cancel';
+  confirmation.showModal();
+  return new Promise(resolve => {
+    confirmation.onclose = () => resolve(confirmation.returnValue === 'remove');
+  });
+}
+
 async function removeCard(card) {
+  const studying = card === displayed;
   const headers = {'X-Mimi-Delete-Path': card.path};
   const url = '/api/files/delete';
   const response = await fetch(url, {headers, cache: 'no-store', signal: AbortSignal.timeout(10000)});
   const review = await response.json();
+  if (studying && view.hidden) return;
   if (!response.ok || review.kind !== 'file' || review.name !== card.name || !review.token) {
     throw new Error(review.error || 'Could not verify this card. Reload and try again.');
   }
-  if (!window.confirm(`Remove "${card.name}"?\n\nThis permanently deletes the original from Files → Memory cards. Existing links will stop working.`)) return;
+  const warning = `Remove "${card.name}"?\n\nThis permanently deletes the original from Files → Memory cards. Existing links will stop working.`;
+  const confirmed = studying ? await confirmRemoval(warning) : window.confirm(warning);
+  if (!confirmed) return;
   const result = await fetch(url, {
     method: 'DELETE',
     headers: {...headers, 'X-Mimi-Delete-Token': review.token, 'X-Mimi-Delete-Confirm': 'confirm'},
     signal: AbortSignal.timeout(10000),
   });
   if (!result.ok) throw new Error((await result.json()).error || 'Could not remove this card.');
-  await refresh('Card removed. ');
+  if (!studying) return refresh('Card removed. ');
+
+  library = library.filter(item => item !== card);
+  order.splice(position, 1);
+  card.tile.remove();
+  updateCount('Card removed. ');
+  if (trigger === card.button) trigger = el('start');
+  if (!order.length) {
+    trigger = el('add');
+    close();
+  } else if (!view.hidden) {
+    position %= order.length;
+    show();
+  }
 }
 
 async function decode(url) {
@@ -124,6 +157,7 @@ function restoreImage() {
 }
 
 function show() {
+  el('error').textContent = '';
   // The grid already uses original files. Reuse the same request and decoded pixels.
   restoreImage();
   displayed = order[position];
@@ -158,6 +192,7 @@ function study(first) {
 
 function close() {
   if (view.hidden) return;
+  if (confirmation.open) confirmation.close('cancel');
   view.hidden = true;
   enteredFullscreen = false;
   if (document.fullscreenElement === view) document.exitFullscreen().catch(() => {});
@@ -167,6 +202,7 @@ function close() {
 }
 
 function move(step) {
+  if (busy || view.hidden) return;
   position = Math.max(0, position + step);
   if (position === order.length) {
     const last = order.at(-1);
@@ -180,6 +216,17 @@ function move(step) {
 el('start').onclick = () => study();
 el('prev').onclick = () => move(-1);
 el('next').onclick = () => move(1);
+el('remove').onclick = () => run(async () => {
+  el('error').textContent = '';
+  el('close').focus();
+  el('prev').disabled = el('next').disabled = el('remove').disabled = true;
+  try {
+    await removeCard(displayed);
+  } finally {
+    el('prev').disabled = position === 0;
+    el('next').disabled = el('remove').disabled = false;
+  }
+});
 el('close').onclick = close;
 view.addEventListener('fullscreenchange', () => {
   // A delayed exit from the last session can arrive while a new request is pending.
@@ -189,6 +236,7 @@ view.addEventListener('fullscreenchange', () => {
   } else if (enteredFullscreen) close();
 });
 view.onkeydown = event => {
+  if (confirmation.open) return;
   if (event.key === 'Escape') close();
   if (event.key === 'ArrowRight') move(1);
   if (event.key === 'ArrowLeft') move(-1);
